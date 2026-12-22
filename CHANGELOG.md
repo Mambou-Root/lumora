@@ -2,6 +2,12 @@
 
 ## 1.1.0 — décembre 2026
 
+**Correctifs du 22 décembre**
+- TV : défilement de la liste des chaînes bloqué sur les box avec une ancienne WebView (avant Chrome 87)
+- Android 6 : lecture HLS par le lecteur web réparée (fonctions des tableaux binaires ajoutées)
+- Direct : une image figée (flux bloqué, horloge du direct remise à zéro) relance seule la chaîne ; démarrage des flux TS en direct plus rapide
+- Sources et sites : modifier ou supprimer depuis l'écran Sources, l'écran Mes sites (bouton crayon) et les tuiles de l'accueil ; l'adresse d'un site peut être changée
+
 **IPTV**
 - La Régie : chaînes rangées par catégories, que l'on peut garder, masquer, personnaliser, trier, regrouper
 - Aperçu de la chaîne sur TV et recherche de chaîne en TV en direct

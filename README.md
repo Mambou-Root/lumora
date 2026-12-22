@@ -52,10 +52,14 @@ Elle fonctionne aussi bien **à la télécommande** sur une TV que **au doigt** 
 
 ## Installer
 
-1. Télécharge le fichier **Lumora-1.1.0.apk** dans la rubrique [Releases](../../releases) de ce dépôt.
-2. Copie-le sur l'appareil (clé USB, partage, ou app « Downloader » sur TV), puis ouvre-le.
-3. Autorise « Installer des applications inconnues » si Android le demande.
-4. Crée un profil, puis ajoute ta source (lien M3U, Xtream ou Stalker).
+**Sur TV ou box Android**, avec l'app *Downloader* : tape l'adresse ci-dessous, puis installe.
+```
+https://github.com/Mambou-Root/lumora/raw/main/apk/Lumora.apk
+```
+
+**Sur téléphone ou tablette** : télécharge [Lumora.apk](apk/Lumora.apk) (version 1.1.0), ouvre-le et autorise « Installer des applications inconnues » si Android le demande.
+
+Ensuite : crée un profil, puis ajoute ta source (lien M3U, Xtream ou Stalker).
 
 **Compatibilité** : Android 6.0 (API 23) et plus récent. Testé sur simulateur TV, téléphone et WebView d'Android 6 ; les retours sur de vrais appareils sont les bienvenus.
 
@@ -82,7 +86,7 @@ test/serveurs.sh            # démarre les faux serveurs (ports 9000 et 9001)
 python3 test/t2.py          # exemple : zapping et reprise
 ```
 
-`t7.py` et `t12.py vieux` simulent la WebView d'Android 6 ; `t10.py` et `t13.py` simulent une connexion 3G.
+`t7.py` et `t12.py vieux` simulent la WebView d'Android 6 ; `t10.py` et `t13.py` simulent une connexion 3G ; `t15.py` lit films, vidéos de site et chaînes en direct jusqu'au bout ; `t16.py` vérifie la modification et la suppression des sources et des sites.
 
 ## Organisation du code
 

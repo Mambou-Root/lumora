@@ -3,6 +3,20 @@
 (function () {
   window.LumoraOld = !window.PointerEvent || !window.Reflect;
   function def(o, k, f) { if (!o[k]) Object.defineProperty(o, k, { value: f, writable: true, configurable: true }); }
+  // Tableaux binaires (Chrome 45) : hls.js, mpegts.js et dash.js s'en servent pour decouper la video
+  ['Int8Array', 'Uint8Array', 'Uint8ClampedArray', 'Int16Array', 'Uint16Array', 'Int32Array', 'Uint32Array', 'Float32Array', 'Float64Array'].forEach(function (n) {
+    var C = window[n]; if (!C) return; var P = C.prototype, A = Array.prototype;
+    ['indexOf', 'lastIndexOf', 'forEach', 'every', 'some', 'reduce', 'reduceRight', 'join', 'find', 'findIndex'].forEach(function (k) { if (A[k]) def(P, k, function () { return A[k].apply(this, arguments); }); });
+    def(P, 'includes', function (v, i) { return A.indexOf.call(this, v, i) >= 0 || (v !== v && A.some.call(this, function (x) { return x !== x; })); });
+    def(P, 'fill', function (v, b, e) { var l = this.length; b = b == null ? 0 : b < 0 ? Math.max(l + b, 0) : Math.min(b, l); e = e == null ? l : e < 0 ? Math.max(l + e, 0) : Math.min(e, l); for (var i = b; i < e; i++) this[i] = v; return this; });
+    def(P, 'slice', function (b, e) { var s = this.subarray(b == null ? 0 : b, e == null ? this.length : e), r = new this.constructor(s.length); r.set(s); return r; });
+    def(P, 'map', function (f, t) { var r = new this.constructor(this.length); for (var i = 0; i < this.length; i++) r[i] = f.call(t, this[i], i, this); return r; });
+    def(P, 'filter', function (f, t) { var r = []; for (var i = 0; i < this.length; i++) if (f.call(t, this[i], i, this)) r.push(this[i]); return new this.constructor(r); });
+    def(P, 'reverse', function () { for (var i = 0, j = this.length - 1; i < j; i++, j--) { var x = this[i]; this[i] = this[j]; this[j] = x; } return this; });
+    def(P, 'copyWithin', function (t, b, e) { var s = this.slice(b, e == null ? this.length : e); this.set(s.subarray(0, Math.max(0, Math.min(s.length, this.length - t))), t); return this; });
+    def(C, 'from', function (a, f, t) { var L = A.slice.call(a.length != null ? a : Array.from(a)), r = new C(L.length); for (var i = 0; i < L.length; i++) r[i] = f ? f.call(t, L[i], i) : L[i]; return r; });
+    def(C, 'of', function () { return C.from(arguments); });
+  });
   def(Object, 'assign', function (t) { for (var i = 1; i < arguments.length; i++) { var s = arguments[i]; if (s) for (var k in s) if (Object.prototype.hasOwnProperty.call(s, k)) t[k] = s[k]; } return t; });
   def(Object, 'getOwnPropertyDescriptors', function (o) { var r = {}; Object.getOwnPropertyNames(o).concat(Object.getOwnPropertySymbols ? Object.getOwnPropertySymbols(o) : []).forEach(function (k) { r[k] = Object.getOwnPropertyDescriptor(o, k); }); return r; });
   def(Object, 'values', function (o) { return Object.keys(o).map(function (k) { return o[k]; }); });

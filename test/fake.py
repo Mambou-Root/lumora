@@ -20,6 +20,7 @@ def m3u():
     for s in 1,2:
         for e in range(1,6): o.append('#EXTINF:-1 group-title="Séries",Le Signal S%02dE%02d Chapitre %d\n%s/media/a.mp4?s=%d&e=%d'%(s,e,e,B,s,e))
     o.append('#EXTINF:-1 group-title="Pannes",Chaîne en panne\n%s/404.m3u8'%B); return '\n'.join(o)
+T0=time.time()
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version='HTTP/1.1'
     def do_POST(s):
@@ -76,6 +77,22 @@ class H(http.server.BaseHTTPRequestHandler):
                 return s.out('\n'.join(o),'audio/x-mpegurl')
             if p=='/list.m3u': return s.out(m3u(),'audio/x-mpegurl')
             if p in('/epg.xml','/xmltv.php'): return s.out(epg(),'text/xml')
+            # Vraie chaine en direct imitee : fenetre glissante HLS (6 segments de 4 s), et flux TS continu
+            if p=='/direct/master.m3u8': return s.out('#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=170000,RESOLUTION=256x144\nlo.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=1900000,RESOLUTION=1280x720\nhi.m3u8\n','application/vnd.apple.mpegurl')
+            if p in('/direct/lo.m3u8','/direct/hi.m3u8'):
+                q=p[8:10]; N=45; e=int((time.time()-T0)/4)+6; b=e-6; o=['#EXTM3U','#EXT-X-VERSION:3','#EXT-X-TARGETDURATION:4','#EXT-X-MEDIA-SEQUENCE:%d'%b,'#EXT-X-DISCONTINUITY-SEQUENCE:%d'%(b//N)]
+                for n in range(b,e):
+                    if n%N==0 and n>b: o.append('#EXT-X-DISCONTINUITY')
+                    o+=['#EXTINF:4.000000,','/media/hls3/%s%d.ts'%(q,n%N)]
+                return s.out('\n'.join(o)+'\n','application/vnd.apple.mpegurl')
+            if p=='/direct/flux.ts':
+                d=open(M+'/a.ts','rb').read(); rate=len(d)/60.0*1.25; s.send_response(200); s.send_header('Content-Type','video/mp2t'); s.end_headers(); t0=time.time(); sent=0
+                try:
+                    while True:
+                        for i in range(0,len(d),32768):
+                            s.wfile.write(d[i:i+32768]); sent+=32768; w=sent/rate-(time.time()-t0)
+                            if w>0: time.sleep(w)
+                except Exception: return
             if p.startswith('/live/') and p.count('/')==2: return s.out('',c=302,h={'Location':'/media/a.ts'})
             if p.startswith('/media/'): f=os.path.normpath(M+U.unquote(p[6:])); return s.file(f,{'m3u8':'application/vnd.apple.mpegurl','mp4':'video/mp4','ts':'video/mp2t','mpd':'application/dash+xml'}.get(f.split('.')[-1],'application/octet-stream')) if os.path.exists(f) else s.out('non','text/plain',404)
             if p=='/player_api.php':

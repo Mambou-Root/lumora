@@ -10,4 +10,6 @@ cp build/www/app.js build/www/m.js; cp build/www/app.css build/www/m.css
 node es5.js; mv build/www/app.js build/www/app5.js; mv build/www/app.css build/www/app5.css; mv build/www/m.js build/www/app.js; mv build/www/m.css build/www/app.css
 for f in app5 remote; do $ES build/www/$f.js --minify --target=es5 --charset=utf8 --allow-overwrite --outfile=build/www/$f.js --log-level=warning; done
 $ES build/www/app.js --minify --target=chrome80 --charset=utf8 --allow-overwrite --outfile=build/www/app.js --log-level=warning
-for f in app app5; do $ES build/www/$f.css --minify --loader:.css=css --charset=utf8 --allow-overwrite --outfile=build/www/$f.css --log-level=warning; done
+# Cible explicite : sans elle, esbuild ecrit des raccourcis recents (inset...) que les vieilles WebView ignorent
+$ES build/www/app.css --minify --loader:.css=css --target=chrome80 --charset=utf8 --allow-overwrite --outfile=build/www/app.css --log-level=warning
+$ES build/www/app5.css --minify --loader:.css=css --target=chrome44 --charset=utf8 --allow-overwrite --outfile=build/www/app5.css --log-level=warning

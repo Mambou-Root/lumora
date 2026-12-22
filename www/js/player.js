@@ -64,7 +64,7 @@ class Player {
     const n = this.plan[this.pi], run = this.run; this.grab(); this.closeE(); const e = this.eng = make(n, this.video); this.spin.style.display = ''; clearTimeout(this.to);
     const fail = m => { if (this.eng !== e || run !== this.run) return; clearTimeout(this.to); this.fail0 = this.fail0 || m; if (this.ok) { if (!this.live) this.at = this.lastPos; } this.down(m); };
     this.ok = false; this.to = setTimeout(() => fail('Le flux ne démarre pas'), weak() ? (this.o.quick ? 30000 : 60000) : this.o.quick ? 9000 : 20000);
-    try { await e.open(this.url, this.kind, { at: this.at, live: this.live, weak: this.lowNet, headers: this.src.headers }, { slow: n => this.eng === e && this.slow(n), play: () => { if (this.eng !== e) return; clearTimeout(this.to); const first = !this.ok; this.ok = true; this.tries = 0; this.spin.style.display = 'none'; this.unfreeze(); if (first && !this.everOk) this.learn(n); this.pct.textContent = ''; if (this.sp !== 1) e.rate(this.sp); e.aspect(this.asp); this.hideSoon(); if (this.live) setProg(this.item, 0, 0); }, wait: p => { if (this.eng !== e) return; if (p > 3) clearTimeout(this.to); this.spin.style.display = ''; this.pct.textContent = p ? 'Mise en réserve ' + p + ' %' : ''; }, end: () => this.eng === e && this.end(), fail }); }
+    try { await e.open(this.url, this.kind, { at: this.at, live: this.live, weak: this.lowNet, headers: this.src.headers }, { slow: n => this.eng === e && this.slow(n), play: () => { if (this.eng !== e) return; clearTimeout(this.to); const first = !this.ok; this.ok = true; this.tries = 0; this.held = false; this.spin.style.display = 'none'; this.unfreeze(); this.dog(); if (first && !this.everOk) this.learn(n); this.pct.textContent = ''; if (this.sp !== 1) e.rate(this.sp); e.aspect(this.asp); this.hideSoon(); if (this.live) setProg(this.item, 0, 0); }, wait: p => { if (this.eng !== e) return; if (p > 3) clearTimeout(this.to); this.spin.style.display = ''; this.pct.textContent = p ? 'Mise en réserve ' + p + ' %' : ''; }, end: () => this.eng === e && this.end(), fail }); }
     catch (x) { fail(x.message); }
   }
   down(m) {
@@ -86,9 +86,16 @@ class Player {
   }
   toSite(u) { openSite(u); }
   closeE() { const e = this.eng; this.eng = null; if (e) e.close(); }
-  stop() { clearTimeout(this.to); this.keep(); this.closeE(); this.ok = this.everOk = false; }
+  stop() { clearTimeout(this.to); clearInterval(this.wd); this.keep(); this.closeE(); this.ok = this.everOk = false; }
   keep() { if (this.live || this.o.prog || !this.eng || !this.ok || this.item.k === 'file') return; const s = this.eng.st; if (s.pos > 5 && s.dur) setProg(this.item, s.pos, s.dur); }
   close() { this.stop(); clearTimeout(this.zd); clearInterval(this.tick); clearTimeout(this.ht); this.run = null; active = null; NV.video(false); NV.bright(-1); if (this.o.closed) this.o.closed(); }
+  /** Chien de garde : image figee alors que rien n'est en pause (flux bloque, horloge du direct remise a zero, serveur muet).
+   *  Le moteur ne s'en rend pas compte ; on relance le flux en douceur, au direct ou a la meme position. */
+  dog() { clearInterval(this.wd); let last = -1, t = Date.now(); this.revs = this.revs || [];
+    this.wd = setInterval(() => { const e = this.eng, n = Date.now(); if (!e || !this.ok || this.held) { t = n; return; } const s = e.st; if (Math.abs(s.pos - last) > 0.05) { last = s.pos; t = n; return; }
+      if (n - t < (this.live ? (weak() ? 12000 : 6000) : weak() ? 45000 : 25000)) return; t = n; this.revs = this.revs.filter(x => n - x < 180000);
+      if (this.revs.length >= 4) { clearInterval(this.wd); return this.down('Le flux ne répond plus'); } this.revs.push(n);
+      this.at = this.live ? 0 : s.pos; this.grab(); this.spin.style.display = ''; toast(this.live ? 'Image figée : reprise du direct…' : 'Image figée : reprise…'); this.go(); }, 1000); }
   end() { if (this.live) return this.down('Flux interrompu'); if (!this.o.prog) { const s = this.eng.st; if (s.dur) setProg(this.item, s.dur, s.dur); } this.ok = false; if (this.o.queue && this.o.queue[this.qi() + 1]) this.next(); else back(); }
   qi() { return this.o.queue.findIndex(x => x.id === this.item.id); }
   next() { const n = this.o.queue && this.o.queue[this.qi() + 1]; if (n) this.load(n); else toast('C’est le dernier épisode'); }
@@ -112,7 +119,7 @@ class Player {
   banner() { const i = this.item, a = onAir(i), z = this.zap; z.textContent = ''; z.appendChild(h('div', null, img(i.p, i.n, 'logo'), h('div', null, h('b', null, i.num + '  ' + i.n), h('small', null, a.cur ? a.cur[2] : i.g), a.next ? h('small', null, 'Ensuite ' + hm(a.next[0]) + ' : ' + a.next[2]) : null))); z.className = 'pzap show'; clearTimeout(this.zt); this.zt = setTimeout(() => z.className = 'pzap', 4000); }
   digit(d) { this.num += d; this.numEl.textContent = this.num; clearTimeout(this.nt); this.nt = setTimeout(() => { const n = +this.num; this.num = ''; this.numEl.textContent = ''; const c = (this.o.list || []).filter(x => x.num === n)[0]; if (c) { this.prev = this.item; this.load(c); this.banner(); } else toast('Aucune chaîne ' + n); }, 1400); }
   // --- commandes
-  toggle(f) { const e = this.eng; if (!e) return; const p = f != null ? f : !e.st.playing; p ? e.play() : e.pause(); this.showUi(); setTimeout(() => this.upd(), 60); }
+  toggle(f) { const e = this.eng; if (!e) return; const p = f != null ? f : !e.st.playing; this.held = !p; p ? e.play() : e.pause(); this.showUi(); setTimeout(() => this.upd(), 60); }
   skip(d) { const e = this.eng; if (!e || !this.ok || this.live) return; const s = e.st; if (!s.dur) return; clearTimeout(this.skt); this.acc = (this.acc == null ? s.pos : this.acc) + d; this.acc = Math.max(0, Math.min(s.dur - 2, this.acc)); this.showUi(); this.upd(); this.skt = setTimeout(() => { e.seek(this.acc); this.acc = null; }, 350); }
   upd() {
     const e = this.eng, s = e ? e.st : { pos: 0, dur: 0 }; this.ck.textContent = hm(now()); if (this.dead) return; this.nb.textContent = e && this.ok ? [s.bw ? mbs(s.bw) : 0, s.ah > 1 ? Math.round(s.ah) + ' s d’avance' : 0].filter(Boolean).join(' • ') : '';
