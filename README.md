@@ -52,7 +52,13 @@ Elle fonctionne aussi bien **à la télécommande** sur une TV que **au doigt** 
 
 ## Installer
 
-**Sur TV ou box Android**, avec l'app *Downloader* : tape l'adresse ci-dessous, puis installe.
+**Sur TV ou box Android**, avec l'app *Downloader* : tape le code **2134649**, puis installe.
+
+| Code Downloader | Lien court |
+|---|---|
+| **2134649** | [aftv.news/2134649](http://aftv.news/2134649) |
+
+Sans le code, tu peux aussi taper l'adresse directe :
 ```
 https://github.com/Mambou-Root/lumora/raw/main/apk/Lumora.apk
 ```
