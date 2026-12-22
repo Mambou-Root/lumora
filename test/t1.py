@@ -1,0 +1,6 @@
+import sys; sys.path.insert(0,'/home/claude/lumora/test'); from h import *
+t=T(True); print('codecs',t.js("[MediaSource.isTypeSupported('video/mp4; codecs=\"avc1.42c01e\"'),MediaSource.isTypeSupported('video/webm; codecs=vp9')]"))
+t.shot('01_bienvenue'); print(t.on()); t.k('Enter'); t.w(200); t.g.keyboard.type('Alex'); t.shot('02_profil'); t.js("document.activeElement.blur()"); 
+t.g.locator('.btn.pri',has_text='Enregistrer').click(); t.w(200); t.shot('03_qui'); print('focus',t.on()); t.k('Enter'); t.w(300); t.shot('04_vide'); print('focus',t.on()); t.k('Enter'); t.w(300); t.shot('05_sources'); t.end()
+t=T(True,ns='b',seed=seed()); t.w(2500); t.shot('06_accueil'); print('focus',t.on()); t.k('ArrowDown'); t.shot('07_rangee'); print(t.on()); t.k('ArrowDown'); t.w(900); t.shot('08_apercu'); print(t.on()); t.k('ArrowRight','ArrowRight','ArrowDown','ArrowDown'); t.w(900); t.shot('09_bas'); print(t.on())
+t.k('Enter'); t.w(900); t.shot('10_fiche'); print(t.on()); t.k('Escape'); t.w(200); print('retour',t.on()); t.k(*['ArrowLeft']*9); t.shot('11_menu'); print('menu',t.on()); t.k('ArrowDown','ArrowDown','Enter'); t.w(700); t.shot('12_guide'); print(t.on()); t.k('ArrowDown','ArrowDown','ArrowRight'); t.shot('13_guide2'); t.end()

@@ -1,0 +1,4 @@
+// Traduit les fichiers assembles en JavaScript ES5 et remplace les variables CSS (Android 6 = Chrome 44).
+const fs = require('fs'), ts = require(process.env.TS || '../npm/node_modules/typescript');
+for (const f of ['app.js', 'remote.js']) { const p = 'build/www/' + f; const r = ts.transpileModule(fs.readFileSync(p, 'utf8'), { compilerOptions: { target: 'ES5', downlevelIteration: true, module: 'None', removeComments: true } }); fs.writeFileSync(p, r.outputText); }
+for (const f of ['app.css', 'remote.css']) { const p = 'build/www/' + f; let s = fs.readFileSync(p, 'utf8'); const v = {}; s = s.replace(/^:root\{([^}]*)\}/, (m, b) => { b.split(';').forEach(x => { const i = x.indexOf(':'); if (i > 0) v[x.slice(0, i)] = x.slice(i + 1); }); return ''; }).replace(/var\((--\w+)\)/g, (m, k) => { if (!v[k]) throw Error('variable ' + k); return v[k]; }); fs.writeFileSync(p, s); }

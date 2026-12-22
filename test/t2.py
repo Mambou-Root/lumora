@@ -1,0 +1,9 @@
+import sys; sys.path.insert(0,'/home/claude/lumora/test'); from h import *
+st="(()=>{const a=Lumora.top();return a.eng?[a.ti.textContent,a.su.textContent,a.eng.name,a.kind,a.ok,Math.round(a.eng.st.pos),a.eng.st.playing]:[(a.msg&&a.msg.textContent)||'ecran']})()"
+P=lambda n:print(n,t.js(st))
+t=T(True,ns='z1',seed=seed()); t.w(2500); t.js("Lumora.play({item:Lumora.C.live[0],list:Lumora.C.live});0"); t.w(3500); P('direct'); t.w(4500); t.k('ArrowUp'); t.w(2500); P('zap +'); t.k('0'); t.w(2500); P('precedente'); t.k('3'); t.w(4000); P('numero 3'); t.js("onKey('stop',1)"); t.w(300)
+t.js("Lumora.play({item:Lumora.C.movies[0]});0"); t.w(7500); P('film'); t.k('ArrowRight'); t.w(1200); P('+30'); t.w(5000); t.k('Enter'); t.w(200); t.k('Enter'); t.w(300); P('pause'); t.js("onKey('stop',1)"); t.w(300); t.js("Lumora.detail(Lumora.C.movies[0]);0"); t.w(700); print('fiche',t.on()); t.k('Enter'); t.w(2500); P('reprise'); t.js("onKey('stop',1)"); t.k('Escape'); t.w(300)
+t.js("Lumora.play({item:Lumora.C.live[0],prog:[Math.floor(Date.now()/1000)-7200,Math.floor(Date.now()/1000)-3600,'Ancien']});0"); t.w(3000); P('replay'); t.js("onKey('stop',1)")
+t.g.locator('#side .tab',has_text='TV en direct').click(force=True); t.w(400); t.g.locator('.lt',has_text='Guide').click(); t.w(600); t.shot('26_guide'); t.k('ArrowDown','ArrowRight'); print('guide',t.js("document.querySelector('.gpan .pi b').textContent")); t.g.locator('.lt.gr').click(); t.w(200); print('filtre guide',t.js("[].map.call(document.querySelectorAll('.modal .mi'),x=>x.textContent)")); t.end()
+t=T(True,ns='z2',seed=seed('m3u')); t.w(2000); t.js("Lumora.play({item:Lumora.C.live.filter(x=>/panne/.test(x.n))[0]});0"); t.w(6000); P('panne'); t.k('Escape'); t.js("Lumora.play({item:Lumora.C.live[1],list:Lumora.C.live});0"); t.w(3500); P('ts'); t.end()
+t=T(True,ns='z3',seed=seed('stalker')); t.w(2500); t.js("Lumora.play({item:Lumora.C.live[0]});0"); t.w(3000); P('stalker'); t.end()

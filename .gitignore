@@ -1,0 +1,14 @@
+# Cle de signature de l'APK : ne jamais publier
+signature/
+*.jks
+*.keystore
+mot-de-passe.txt
+# Fichiers produits par la compilation
+build/
+*.apk
+*.idsig
+# Videos de test (recreees par test/medias.sh)
+test/media/
+test/__pycache__/
+shots/
+node_modules/

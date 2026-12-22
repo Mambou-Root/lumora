@@ -1,0 +1,26 @@
+# Historique des versions
+
+## 1.1.0 — décembre 2026
+
+**IPTV**
+- La Régie : chaînes rangées par catégories, que l'on peut garder, masquer, personnaliser, trier, regrouper
+- Aperçu de la chaîne sur TV et recherche de chaîne en TV en direct
+- Téléphone : défilement corrigé, boutons chaîne précédente / suivante, balayage, liste des chaînes
+
+**Lecture**
+- Mode connexion faible (réserve adaptée au débit réel, version SD automatique)
+- Changements de vidéo plus rapides : dernière image gardée, format mémorisé par source, chaînes voisines préparées, appuis rapides regroupés, adresse et moteur les plus rapides retenus
+
+**Sites**
+- Mode Beau corrigé (désactivation réelle, bouton Lire masqué), lecture sur la page du site
+- Prise en charge des sites mHub
+
+**Interface**
+- Orbite et « Mes univers » pour revenir vite à l'accueil
+- Deux interfaces : moderne (Chrome 80 et plus) et compatible Android 6
+- Reconnaissance TV / téléphone, avec réglage « Type d'appareil »
+- À propos : auteur, LinkedIn et support
+
+## 1.0.0
+
+Première version : sources M3U, Xtream et Stalker, guide et replay, lecteur, navigateur avec filtre de publicités, Mode Beau, téléphone comme télécommande.
