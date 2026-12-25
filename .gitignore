@@ -12,3 +12,6 @@ test/media/
 test/__pycache__/
 shots/
 node_modules/
+
+# APK publies pour le telechargement et les mises a jour
+!apk/*.apk
