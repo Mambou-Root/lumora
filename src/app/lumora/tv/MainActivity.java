@@ -366,6 +366,36 @@ public class MainActivity extends Activity implements TvServer.Host {
         TvWebView(Context c) { super(c); }
         @Override public InputConnection onCreateInputConnection(EditorInfo o) { InputConnection ic = super.onCreateInputConnection(o); if (tv && o != null) o.imeOptions |= EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_FULLSCREEN; return ic; }
     }
+    // ---------- mise a jour ----------
+    File pendingApk;
+    int vcode() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return 0; } }
+    void updJs(String etat, String m) { js("window.onUpdate&&onUpdate({etat:'" + etat + "',m:" + Net.q(m) + "})"); }
+    /** Android 7 et plus : dossier prive servi par ApkProvider. Android 6 : dossier de l'app sur le stockage, lisible par l'installateur. */
+    File updDir() { File base = Build.VERSION.SDK_INT < 24 && getExternalCacheDir() != null ? getExternalCacheDir() : getCacheDir(); File d = new File(base, "maj"); d.mkdirs(); File[] old = d.listFiles(); if (old != null) for (File x : old) if (System.currentTimeMillis() - x.lastModified() > 7L * 86400000L) x.delete(); return d; }
+    String checkApk(File f) {
+        try {
+            PackageManager pm = getPackageManager(); PackageInfo n = pm.getPackageArchiveInfo(f.getPath(), PackageManager.GET_SIGNATURES);
+            if (n == null) { f.delete(); return "Le fichier téléchargé n'est pas un APK lisible"; }
+            if (!getPackageName().equals(n.packageName)) { f.delete(); return "Ce fichier n'est pas Lumora : mise à jour refusée"; }
+            PackageInfo me = pm.getPackageInfo(getPackageName(), PackageManager.GET_SIGNATURES);
+            if (n.versionCode <= me.versionCode) return "Cette version est déjà installée";
+            // Android refuse de toute facon une signature differente ; on previent avant, quand la signature est lisible
+            if (n.signatures != null && n.signatures.length > 0 && me.signatures != null && me.signatures.length > 0 && !n.signatures[0].equals(me.signatures[0])) { f.delete(); return "Signature différente de celle de Lumora : mise à jour refusée par sécurité"; }
+            return null;
+        } catch (Exception e) { return "Vérification impossible : " + e.getMessage(); }
+    }
+    boolean canInstall() { if (Build.VERSION.SDK_INT < 26) return true; try { return (Boolean) PackageManager.class.getMethod("canRequestPackageInstalls").invoke(getPackageManager()); } catch (Exception e) { return true; } }
+    void install(final File f) {
+        runOnUiThread(new Runnable() { @Override public void run() {
+            try {
+                if (!canInstall()) { pendingApk = f; Intent s = new Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES", Uri.parse("package:" + getPackageName())); s.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(s); updJs("autoriser", ""); return; }
+                Intent i = new Intent(Intent.ACTION_VIEW);
+                if (Build.VERSION.SDK_INT >= 24) { i.setDataAndType(Uri.parse("content://" + getPackageName() + ".maj/" + f.getName()), ApkProvider.TYPE); i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); }
+                else { f.setReadable(true, false); i.setDataAndType(Uri.fromFile(f), ApkProvider.TYPE); }
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i); updJs("installe", "");
+            } catch (Exception e) { updJs("erreur", "Impossible d'ouvrir l'installateur d'Android : " + e.getMessage()); }
+        } });
+    }
     // ---------- systeme ----------
     /** Sur TV, barres systeme toujours cachees (certaines TV « smart » affichent une barre de navigation qui mangeait le bas de l'ecran). */
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f && tv) immersive(true); }
@@ -390,7 +420,7 @@ public class MainActivity extends Activity implements TvServer.Host {
     }
     boolean inPip() { try { return (Boolean) Activity.class.getMethod("isInPictureInPictureMode").invoke(this); } catch (Exception e) { return false; } }
     @Override protected void onPause() { super.onPause(); js("onApp('pause'," + inPip() + ")"); if (site != null && !inPip()) site.onPause(); }
-    @Override protected void onResume() { super.onResume(); if (tv) immersive(true); if (site != null) site.onResume(); js("onApp('resume',false)"); }
+    @Override protected void onResume() { super.onResume(); if (tv) immersive(true); if (pendingApk != null && canInstall()) { File f = pendingApk; pendingApk = null; install(f); } if (site != null) site.onResume(); js("onApp('resume',false)"); }
     @Override protected void onStop() { super.onStop(); js("onApp('stop',false)"); if (tv) np.cmd("pause", ""); }
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); root.post(new Runnable() { @Override public void run() { np.size(); js("onApp(" + (inPip() ? "'pipOn'" : "'pipOff'") + ",false)"); } }); }
     @Override protected void onDestroy() { if (server != null) server.stop(); np.close(); if (site != null) site.destroy(); ui.destroy(); super.onDestroy(); }
@@ -424,7 +454,7 @@ public class MainActivity extends Activity implements TvServer.Host {
         @JavascriptInterface public String info() {
             List<java.net.InetAddress[]> n = TvServer.nets();
             return "{\"tv\":" + tv + ",\"sdk\":" + Build.VERSION.SDK_INT + ",\"model\":" + Net.q(Build.MODEL) + ",\"ip\":" + Net.q(n.isEmpty() ? "" : n.get(0)[0].getHostAddress())
-                + ",\"port\":" + (server == null ? 0 : server.port) + ",\"density\":" + getResources().getDisplayMetrics().density + ",\"det\":" + det + ",\"sure\":" + sure + ",\"sup\":" + Net.q(sup) + "}";
+                + ",\"port\":" + (server == null ? 0 : server.port) + ",\"density\":" + getResources().getDisplayMetrics().density + ",\"det\":" + det + ",\"sure\":" + sure + ",\"sup\":" + Net.q(sup) + ",\"vc\":" + vcode() + "}";
         }
         @JavascriptInterface public String get(String k) {
             try { ByteArrayOutputStream o = new ByteArrayOutputStream(); Net.copy(new FileInputStream(new File(store, Net.hash(k))), o); return o.toString("UTF-8"); } catch (IOException e) { return null; }
@@ -432,6 +462,17 @@ public class MainActivity extends Activity implements TvServer.Host {
         @JavascriptInterface public boolean set(String k, String v) {
             synchronized (store) { File f = new File(store, Net.hash(k)), t = new File(store, "tmp");
                 try { FileOutputStream o = new FileOutputStream(t); o.write(v.getBytes("UTF-8")); o.getFD().sync(); o.close(); return t.renameTo(f); } catch (IOException e) { return false; } }
+        }
+        /** Mise a jour depuis GitHub : telechargement, verifications (empreinte, paquet, version, signature), puis installateur d'Android. */
+        @JavascriptInterface public void update(final String url, final String sha, final int code) {
+            if (url == null || !url.startsWith("https://")) { updJs("erreur", "Adresse de mise à jour invalide"); return; }
+            new Thread(new Runnable() { @Override public void run() {
+                File f = new File(updDir(), "Lumora-" + Math.max(0, code) + ".apk");
+                String err = Updater.get(url, f, sha, new Updater.Progress() { @Override public void at(long d, long t) { js("window.onUpdate&&onUpdate({etat:'dl',fait:" + d + ",total:" + t + "})"); } });
+                if (err == null) err = checkApk(f);
+                if (err != null) { updJs("erreur", err); return; }
+                updJs("pret", ""); install(f);
+            } }).start();
         }
         /** Type d'appareil choisi (auto, tv, tel) : enregistre puis l'ecran redemarre dans le bon mode. */
         @JavascriptInterface public void support(String v) { if (!"tv".equals(v) && !"tel".equals(v)) v = "auto"; set("support", v); run(new Runnable() { @Override public void run() { recreate(); } }); }

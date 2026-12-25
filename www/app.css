@@ -128,3 +128,7 @@ h1{font-size:2.8rem;line-height:1.15;letter-spacing:-.02em}h2{font-size:2rem;lin
 .ep.src{position:relative}
 .ep.src .usync{position:static;-webkit-box-ordinal-group:4;order:3;margin-left:auto;flex:none;background:var(--pa)}
 .uni:not(.plus)>b,.uni:not(.plus)>small{padding-right:3.8rem}
+
+/* mise a jour */
+ul.maj{margin:.6rem 0 1.4rem;padding-left:2.2rem;line-height:1.5}ul.maj li{margin:.3rem 0}
+.majbar{height:.8rem;border-radius:.4rem;background:rgba(255,255,255,.12);overflow:hidden;margin:1.4rem 0 .6rem}.majbar i{display:block;height:100%;width:0;background:var(--ac,#e8294c);-webkit-transition:width .25s;transition:width .25s}

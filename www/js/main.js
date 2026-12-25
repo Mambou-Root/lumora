@@ -1,6 +1,7 @@
 import './old.js';
 import * as c from './core.js';
 import { firstRun } from './support.js';
+import { checkUpdate } from './update.js';
 c.applyMarge();
 import { open, top, focusFirst, menu, back } from './nav.js';
 import { C, loadAll, loadEpg, srcOf } from './catalog.js';
@@ -33,6 +34,8 @@ c.pushFilter(); if (S.set.serve && TV) NV.serve(true); document.body.classList.t
 const L = alive(S.profiles); if (S.pid && (!S.profiles[S.pid] || S.profiles[S.pid].del)) S.pid = null;
 if (L.length === 1 && !L[0].pin && S.pid) home(); else profiles(true);
 setTimeout(firstRun, 900);
+// Mise a jour disponible sur GitHub ? (une fois par jour au plus, apres le demarrage)
+setTimeout(() => { if (!document.querySelector('.modal')) checkUpdate(false); }, 8000);
 if (alive(S.sources).length) loadAll();
 if (!TV) { const k = Object.keys(S.tvs); if (k.length) setTimeout(() => syncTv(S.tvs[k[k.length - 1]], true), 4000); }
 // Plus de resynchronisation automatique des sources : seul le guide TV (programmes du jour) se met a jour en arriere-plan.

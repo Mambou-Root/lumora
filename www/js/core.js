@@ -2,7 +2,7 @@
 export const NV = window.LumoraNative || window.LumoraDev;
 export const INFO = JSON.parse(NV.info());
 export const TV = INFO.tv;
-export const VERSION = '1.1.0';
+export const VERSION = '1.1.1';
 document.documentElement.className = TV ? 'tv' : 'phone';
 /* TV : la taille du texte suit l'ecran (96 x 54 unites), en largeur ET en hauteur. Certaines TV « smart » gardent une barre
    systeme ou n'ont pas un format 16/9 exact : sans la hauteur, le bas des ecrans sortait de l'image. Le clavier a l'ecran
@@ -106,7 +106,7 @@ export function why(r) {
 
 // ---- etat : chaque element porte sa date (t) pour la synchronisation TV / telephone
 export const S = { profiles: {}, sources: {}, sites: {}, prog: {}, list: {}, fav: {}, cats: {}, mycats: {}, set: {}, paired: {}, tvs: {}, dls: {}, pid: null };
-const DEF = { marge: 0, pvw: 'auto', pvs: true, ads: true, link: 'auto', bw: 0, sort: 'std', log: false, allow: [], extra: [], quality: 'auto', buffer: 'normal', engine: 'auto', tmdb: '', big: false, top10: true, subSize: 1, lang: 'fr', sub: '', serve: TV, beau: true, dns: false, preview: true };
+const DEF = { maj: true, marge: 0, pvw: 'auto', pvs: true, ads: true, link: 'auto', bw: 0, sort: 'std', log: false, allow: [], extra: [], quality: 'auto', buffer: 'normal', engine: 'auto', tmdb: '', big: false, top10: true, subSize: 1, lang: 'fr', sub: '', serve: TV, beau: true, dns: false, preview: true };
 try { const o = JSON.parse(NV.get('state') || '{}'); for (const k in o) S[k] = o[k]; } catch (e) { }
 S.set = Object.assign({}, DEF, S.set);
 let sv;

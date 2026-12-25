@@ -1,5 +1,10 @@
 # Historique des versions
 
+## 1.1.1 — 25 décembre 2026
+- **Mises à jour automatiques** : une fois par jour au plus, Lumora lit `version.json` sur GitHub et propose la nouvelle version (« Mettre à jour » / « Plus tard »). Le fichier est téléchargé avec reprise en cas de coupure, son empreinte SHA-256, son paquet, son numéro de version et sa signature sont vérifiés, puis l'installateur d'Android s'ouvre (Android 6 à 14). Réglages › À propos : « Rechercher une mise à jour » et interrupteur « Mises à jour automatiques ».
+- Rien n'est installé sans l'accord de l'utilisateur ; une mise à jour signée avec une autre clé est refusée.
+- Tous les correctifs de la 1.1.0 (grands écrans TV, synchronisation à la demande, direct, sources et sites).
+
 ## 1.1.0 — décembre 2026
 
 **Correctifs du 25 décembre (grands écrans TV)**

@@ -9,4 +9,5 @@ python3 pip_patch.py build/u.apk
 (cd build/apk && aapt add ../u.apk classes.dex >/dev/null)
 zipalign -f 4 build/u.apk build/a.apk
 [ -f signature/lumora.jks ] || { mkdir -p signature; P=$(head -c 18 /dev/urandom | base64 | tr -d '/+='); echo "$P" > signature/mot-de-passe.txt; keytool -genkeypair -keystore signature/lumora.jks -storetype JKS -alias lumora -keyalg RSA -keysize 2048 -validity 12000 -storepass "$P" -keypass "$P" -dname "CN=Lumora" 2>/dev/null; }
-apksigner sign --ks signature/lumora.jks --ks-pass file:signature/mot-de-passe.txt --out Lumora-1.1.0.apk build/a.apk; ls -la Lumora-1.1.0.apk
+V=$(grep -o 'versionName="[^"]*"' AndroidManifest.xml | cut -d'"' -f2)
+apksigner sign --ks signature/lumora.jks --ks-pass file:signature/mot-de-passe.txt --out Lumora-$V.apk build/a.apk; ls -la Lumora-$V.apk

@@ -1,5 +1,5 @@
 # Faux fournisseur IPTV + faux site de streaming, contenus inventes. Port 9001.
-import http.server, json, os, time, urllib.parse as U, socketserver, datetime as D
+import re,http.server, json, os, time, urllib.parse as U, socketserver, datetime as D
 M=os.path.join(os.path.dirname(os.path.abspath(__file__)),'media'); B='http://127.0.0.1:9001'
 CH=[('Horizon TV','horizon.tv','Général'),('Le Quotidien 24','quotidien.24','Infos'),('Sport Arena HD','sport.arena','Sport'),('Ciné Lune','cine.lune','Cinéma'),('Docs Planète','docs.planete','Découverte'),('Kids Bulle','kids.bulle','Enfants'),('Musika','musika','Musique'),('Studio Congo','studio.congo','Afrique'),('Nuit Adulte XXX','','XXX Adultes')]+[('Canal Test %d'%i,'','Divers') for i in range(10,140)]
 MV=['Nova Horizon','Les Ombres','Riviera','Station 9','Le Dernier Été','Kitsune','Abysses','Mirage','Écho','Orbital','Sable','Le Phare','Minuit Rouge','Les Voisins du 6e','Cap Lointain','Papier Bleu','La Traversée','Hibiscus','Grand Large','Quai 14','Sept Lunes','Atlas','Brume','Le Relais']
@@ -83,6 +83,8 @@ class H(http.server.BaseHTTPRequestHandler):
             if p=='/list.m3u': return s.out(m3u(),'audio/x-mpegurl')
             if p in('/epg.xml','/xmltv.php'): return s.out(epg(),'text/xml')
             # Vraie chaine en direct imitee : fenetre glissante HLS (6 segments de 4 s), et flux TS continu
+            if re.match(r'^/version(\d+)\.json$',p):  # fichier de version de test (mises a jour)
+                vc=int(re.match(r'^/version(\d+)\.json$',p).group(1)); return s.out(json.dumps({'versionCode':vc,'versionName':'1.1.%d'%(vc-2),'apk':'https://exemple.test/Lumora-%d.apk'%vc,'sha256':'ab'*32,'size':1619677,'min':23,'notes':['Correctifs pour les grands écrans TV','Synchronisation des sources à la demande']}))
             if p=='/direct/master.m3u8': return s.out('#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=170000,RESOLUTION=256x144\nlo.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=1900000,RESOLUTION=1280x720\nhi.m3u8\n','application/vnd.apple.mpegurl')
             if p in('/direct/lo.m3u8','/direct/hi.m3u8'):
                 q=p[8:10]; N=45; e=int((time.time()-T0)/4)+6; b=e-6; o=['#EXTM3U','#EXT-X-VERSION:3','#EXT-X-TARGETDURATION:4','#EXT-X-MEDIA-SEQUENCE:%d'%b,'#EXT-X-DISCONTINUITY-SEQUENCE:%d'%(b//N)]

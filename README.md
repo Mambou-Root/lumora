@@ -63,9 +63,11 @@ Sans le code, tu peux aussi taper l'adresse directe :
 https://github.com/Mambou-Root/lumora/raw/main/apk/Lumora.apk
 ```
 
-**Sur téléphone ou tablette** : télécharge [Lumora.apk](apk/Lumora.apk) (version 1.1.0), ouvre-le et autorise « Installer des applications inconnues » si Android le demande.
+**Sur téléphone ou tablette** : télécharge [Lumora.apk](apk/Lumora.apk) (version 1.1.1), ouvre-le et autorise « Installer des applications inconnues » si Android le demande.
 
 Ensuite : crée un profil, puis ajoute ta source (lien M3U, Xtream ou Stalker).
+
+**Mises à jour** : à partir de la 1.1.1, Lumora vérifie une fois par jour s'il existe une nouvelle version sur ce dépôt et te la propose. Tu confirmes, Android installe, et tes profils et sources sont conservés. La 1.1.0 n'a pas encore cette fonction : installe la 1.1.1 une fois à la main.
 
 **Compatibilité** : Android 6.0 (API 23) et plus récent. Testé sur simulateur TV, téléphone et WebView d'Android 6 ; les retours sur de vrais appareils sont les bienvenus.
 
@@ -81,6 +83,12 @@ mkdir ../npm && (cd ../npm && npm init -y && npm i esbuild typescript@5)
 
 `build.sh` assemble l'interface (`bundle.sh`), compile le Java, puis signe l'APK. Au premier lancement, il crée une clé de signature dans `signature/` : **garde-la privée et sauvegarde-la**, sans elle tu ne pourras pas publier de mise à jour qui s'installe par-dessus. Ce dossier n'est jamais envoyé sur GitHub.
 
+## Publier une nouvelle version
+
+1. Augmente `versionCode` (et `versionName`) dans `AndroidManifest.xml`, puis `./build.sh`.
+2. `python3 publier.py Lumora-X.Y.Z.apk "Nouveauté 1" "Nouveauté 2"` : copie l'APK dans `apk/`, calcule l'empreinte et écrit `version.json`.
+3. `git add -A && git commit -m "Lumora X.Y.Z" && git push`. Les applications installées proposent la mise à jour dans la journée ; le code Downloader 2134649 donne aussi la nouvelle version.
+
 ## Tests
 
 Les essais automatiques utilisent de fausses sources (M3U, Xtream, Stalker, mHub) et un faux site, sur ta machine :
@@ -92,7 +100,7 @@ test/serveurs.sh            # démarre les faux serveurs (ports 9000 et 9001)
 python3 test/t2.py          # exemple : zapping et reprise
 ```
 
-`t7.py` et `t12.py vieux` simulent la WebView d'Android 6 ; `t10.py` et `t13.py` simulent une connexion 3G ; `t15.py` lit films, vidéos de site et chaînes en direct jusqu'au bout ; `t16.py` vérifie la modification et la suppression des sources et des sites ; `t17.py` simule 7 écrans TV (32" à 55" 4K, barre système, 16/10) ; `t18.py` vérifie qu'aucune source ne se resynchronise seule ; `t19.py` charge un compte Xtream de taille réelle (8 000 chaînes, 15 000 films).
+`t7.py` et `t12.py vieux` simulent la WebView d'Android 6 ; `t10.py` et `t13.py` simulent une connexion 3G ; `t15.py` lit films, vidéos de site et chaînes en direct jusqu'au bout ; `t16.py` vérifie la modification et la suppression des sources et des sites ; `t17.py` simule 7 écrans TV (32" à 55" 4K, barre système, 16/10) ; `t18.py` vérifie qu'aucune source ne se resynchronise seule ; `t19.py` charge un compte Xtream de taille réelle (8 000 chaînes, 15 000 films) ; `t20.py` vérifie les mises à jour (proposition, « Plus tard », vérification à la main, échec, télécommande) et `test/java/MajTest.java` le téléchargement (reprise, empreinte).
 
 ## Organisation du code
 
