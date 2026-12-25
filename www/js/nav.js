@@ -72,6 +72,10 @@ export function press(e, long) {
 export function edit(i) { NV.typing(true); i.focus(); NV.ime(true); }
 document.addEventListener('focusout', e => { if (e.target.tagName === 'INPUT') NV.typing(false); });
 document.addEventListener('focusin', e => { if (e.target.tagName === 'INPUT') { NV.typing(true); if (cur !== e.target) focus(e.target, true); } });
+// Clavier a l'ecran ouvert : le champ en cours reste visible au-dessus (la fenetre defile toute seule).
+const showInput = a => { if (a.scrollIntoViewIfNeeded) a.scrollIntoViewIfNeeded(true); else a.scrollIntoView(false); };
+window.addEventListener('resize', () => { const a = document.activeElement; if (a && a.tagName === 'INPUT') setTimeout(() => showInput(a), 150); });
+document.addEventListener('focusin', e => { if (e.target.tagName === 'INPUT') setTimeout(() => showInput(e.target), 450); });
 document.addEventListener('keydown', e => {
   if (e.target.tagName !== 'INPUT') return;
   if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); NV.ime(false); if (e.target._enter) e.target._enter(e.target.value); else move('down'); }

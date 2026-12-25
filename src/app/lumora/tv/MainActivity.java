@@ -13,6 +13,8 @@ import android.net.wifi.WifiManager;
 import android.os.*;
 import android.view.*;
 import android.view.inputmethod.InputMethodManager;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputConnection;
 import android.webkit.*;
 import android.widget.FrameLayout;
 import java.io.*;
@@ -57,7 +59,7 @@ public class MainActivity extends Activity implements TvServer.Host {
         new Thread() { @Override public void run() { AdFilter old = filter; AdFilter f = loadFilter(MainActivity.this); f.on = old.on; f.rules(rulesA, rulesB); filter = f; updateLists(false); } }.start();
         root = new FrameLayout(this); root.setBackgroundColor(0xFF0B0D14); setContentView(root);
         np = new NativePlayer(this, root);
-        ui = new WebView(this); setupUi(); root.addView(ui, new FrameLayout.LayoutParams(-1, -1));
+        ui = new TvWebView(this); setupUi(); root.addView(ui, new FrameLayout.LayoutParams(-1, -1));
         pendingUrl = shared(getIntent());
         ui.loadUrl(PAGE);
         ui.requestFocus();
@@ -179,7 +181,7 @@ public class MainActivity extends Activity implements TvServer.Host {
     // ---------- navigateur ----------
     void makeSite() {
         if (site != null) return;
-        site = new WebView(this); WebSettings s = site.getSettings();
+        site = new TvWebView(this); WebSettings s = site.getSettings();
         s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false);
         s.setSupportMultipleWindows(true); s.setJavaScriptCanOpenWindowsAutomatically(false);
         s.setUseWideViewPort(true); s.setLoadWithOverviewMode(true); s.setBuiltInZoomControls(true); s.setDisplayZoomControls(false);
@@ -359,8 +361,16 @@ public class MainActivity extends Activity implements TvServer.Host {
         return true;
     }
 
+    /** Sur TV, le clavier a l'ecran ne passe pas en plein ecran (il recouvrait tout l'ecran) : il reste en bas, le champ visible au-dessus. */
+    class TvWebView extends WebView {
+        TvWebView(Context c) { super(c); }
+        @Override public InputConnection onCreateInputConnection(EditorInfo o) { InputConnection ic = super.onCreateInputConnection(o); if (tv && o != null) o.imeOptions |= EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_FULLSCREEN; return ic; }
+    }
     // ---------- systeme ----------
+    /** Sur TV, barres systeme toujours cachees (certaines TV « smart » affichent une barre de navigation qui mangeait le bas de l'ecran). */
+    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f && tv) immersive(true); }
     void immersive(boolean on) {
+        on = on || tv;
         getWindow().getDecorView().setSystemUiVisibility(on ? View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
             | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION : 0);
     }
@@ -380,7 +390,7 @@ public class MainActivity extends Activity implements TvServer.Host {
     }
     boolean inPip() { try { return (Boolean) Activity.class.getMethod("isInPictureInPictureMode").invoke(this); } catch (Exception e) { return false; } }
     @Override protected void onPause() { super.onPause(); js("onApp('pause'," + inPip() + ")"); if (site != null && !inPip()) site.onPause(); }
-    @Override protected void onResume() { super.onResume(); if (site != null) site.onResume(); js("onApp('resume',false)"); }
+    @Override protected void onResume() { super.onResume(); if (tv) immersive(true); if (site != null) site.onResume(); js("onApp('resume',false)"); }
     @Override protected void onStop() { super.onStop(); js("onApp('stop',false)"); if (tv) np.cmd("pause", ""); }
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); root.post(new Runnable() { @Override public void run() { np.size(); js("onApp(" + (inPip() ? "'pipOn'" : "'pipOff'") + ",false)"); } }); }
     @Override protected void onDestroy() { if (server != null) server.stop(); np.close(); if (site != null) site.destroy(); ui.destroy(); super.onDestroy(); }

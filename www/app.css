@@ -106,3 +106,25 @@ h1{font-size:2.8rem;line-height:1.15;letter-spacing:-.02em}h2{font-size:2rem;lin
 .qr.sm{width:22rem;height:22rem;margin:1.6rem auto;background:#fff;border-radius:1.2rem;padding:.6rem}.qr.sm svg{width:100%;height:100%;fill:#000}.c{text-align:center}
 .set>.ic{width:2.6rem;height:2.6rem;margin-right:1.4rem;flex:none;opacity:.85}.set.who{cursor:default}
 .vh .vhb{flex:none;margin-left:1.4rem}
+
+/* Correctifs TV grand ecran */
+.hero:empty{display:none}
+.tv .empty{min-height:100vh;box-sizing:border-box;padding:3rem 2.4rem}
+.box{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+/* clavier ouvert sur TV : la fenetre se colle en haut et defile, le champ reste visible */
+.kb .modal{align-items:flex-start}
+.kb .box{max-height:100%;border-radius:0 0 1.6rem 1.6rem}
+/* couleur choisie : une coche, pour ne pas la confondre avec la selection de la telecommande */
+.col.sel{box-shadow:none;position:relative}
+.col.ico.sel{box-shadow:0 0 0 .3rem var(--co)}
+.col.sel:not(.ico):after{content:'';position:absolute;left:50%;top:46%;width:.9rem;height:1.7rem;border:solid #fff;border-width:0 .35rem .35rem 0;-webkit-transform:translate(-50%,-50%) rotate(45deg);transform:translate(-50%,-50%) rotate(45deg)}
+
+/* cercle « actualiser » sur les tuiles de source */
+.usync{position:absolute;bottom:1rem;right:1rem;width:3.4rem;height:3.4rem;border-radius:50%;background:rgba(10,12,20,.55);display:flex;align-items:center;justify-content:center;z-index:2}
+.usync .ic{width:2rem;height:2rem;fill:#fff}
+.usync.on{background:#fff}.usync.on .ic{fill:#111}
+.usync.turn .ic{-webkit-animation:tourne 1s linear infinite;animation:tourne 1s linear infinite}
+@-webkit-keyframes tourne{to{-webkit-transform:rotate(360deg)}}@keyframes tourne{to{transform:rotate(360deg)}}
+.ep.src{position:relative}
+.ep.src .usync{position:static;-webkit-box-ordinal-group:4;order:3;margin-left:auto;flex:none;background:var(--pa)}
+.uni:not(.plus)>b,.uni:not(.plus)>small{padding-right:3.8rem}

@@ -1,8 +1,9 @@
 import './old.js';
 import * as c from './core.js';
 import { firstRun } from './support.js';
+c.applyMarge();
 import { open, top, focusFirst, menu, back } from './nav.js';
-import { C, loadAll, srcOf } from './catalog.js';
+import { C, loadAll, loadEpg, srcOf } from './catalog.js';
 import { home, profiles, searchView, listView, dlView, sitesView, sourcesView, settings, saveSource } from './views.js';
 import { showLive } from './live.js';
 import { openSite } from './browser.js';
@@ -34,5 +35,6 @@ if (L.length === 1 && !L[0].pin && S.pid) home(); else profiles(true);
 setTimeout(firstRun, 900);
 if (alive(S.sources).length) loadAll();
 if (!TV) { const k = Object.keys(S.tvs); if (k.length) setTimeout(() => syncTv(S.tvs[k[k.length - 1]], true), 4000); }
-setInterval(() => { if (!active) loadAll(); }, 6 * 3600 * 1000);
+// Plus de resynchronisation automatique des sources : seul le guide TV (programmes du jour) se met a jour en arriere-plan.
+setInterval(() => { if (!active) alive(S.sources).forEach(s => { if (C.by[s.id]) loadEpg(s); }); }, 6 * 3600 * 1000);
 window.Lumora = { S, C, play, top, detail };

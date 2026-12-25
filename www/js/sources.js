@@ -41,11 +41,13 @@ export function parseM3U(text, sid) {
   return out;
 }
 
+/** Duree de vie de la copie d'une source : illimitee. La source ne se resynchronise que sur demande (cercle sur sa tuile). */
+export const KEEP = 1e6;
 const m3u = {
   async load(s, fresh) {
     let t;
     if (s.file) { t = NV.get('m3u_' + s.id); if (!t) throw new Error('Fichier à réimporter sur cet appareil'); }
-    else { const r = await net(s.url, { cache: fresh ? 0.001 : 12 }); if (r.status !== 200) throw new Error(why(r)); t = r.text; }
+    else { const r = await net(s.url, { cache: fresh ? 0.001 : KEEP }); if (r.status !== 200) throw new Error(why(r)); t = r.text; }
     if (!/#EXT(M3U|INF)/.test(t.slice(0, 5000)) && !/^https?:/m.test(t.slice(0, 5000))) throw new Error('Ce lien ne contient pas de playlist M3U');
     const o = parseM3U(t, s.id); o.epg = s.epg || o.epg; return o;
   },
@@ -67,13 +69,13 @@ const xapi = (s, a, c, f) => json(xb(s) + '/player_api.php?username=' + enc(s.us
 const arr = x => Array.isArray(x) ? x : x && typeof x === 'object' ? Object.keys(x).map(k => x[k]) : [];
 const xtream = {
   async load(s, f) {
-    const u = await xapi(s, '', 0);
+    const u = await xapi(s, '', KEEP, f);
     if (!u.user_info || +u.user_info.auth === 0) throw new Error('Identifiants refusés par le serveur');
     const ui = u.user_info, si = u.server_info || {};
     if (ui.status && !/active|trial/i.test(ui.status)) { const e = new Error('Compte ' + ({ Expired: 'expiré', Banned: 'bloqué', Disabled: 'désactivé' }[ui.status] || ui.status)); e.state = 'expired'; throw e; }
     const fm = ui.allowed_output_formats || ['m3u8', 'ts'], off = si.time_now && si.timestamp_now ? Math.round((Date.parse(si.time_now.replace(' ', 'T') + 'Z') / 1000 - si.timestamp_now) / 900) * 900 : 0;
     const x = { fmt: fm.indexOf('m3u8') >= 0 ? 'm3u8' : 'ts', off, exp: +ui.exp_date || 0, max: +ui.max_connections || 1 };
-    const part = (a) => xapi(s, a, 12, f).catch(() => []);
+    const part = (a) => xapi(s, a, KEEP, f).catch(() => []);
     const [lc, l, vc, v, sc, se] = await Promise.all(['get_live_categories', 'get_live_streams', 'get_vod_categories', 'get_vod_streams', 'get_series_categories', 'get_series'].map(part));
     const cat = c => { const m = {}; arr(c).forEach(e => m[e.category_id] = e.category_name); return m; }, LC = cat(lc), VC = cat(vc), SC = cat(sc);
     return {
@@ -128,7 +130,8 @@ async function st(s, q, cache) {
 }
 const spage = async (s, type, cat, sid, pages) => { let out = []; for (let p = 1; p <= pages; p++) { const d = await st(s, 'type=' + type + '&action=get_ordered_list&category=' + enc(cat) + (sid ? '&movie_id=' + enc(sid) : '') + '&sortby=added&p=' + p, sid ? 0 : 12); const a = arr(d && d.data); out = out.concat(a); if (!a.length || out.length >= +d.total_items) break; } return out; };
 const stalker = {
-  async load(s) {
+  async load(s, f) {
+    const kk = 'stk_' + s.id; if (!f) { const old = NV.get(kk); if (old) try { return JSON.parse(old); } catch (e) { } }
     delete tok[s.id];
     const g = {}; arr(await st(s, 'type=itv&action=get_genres')).forEach(x => g[x.id] = x.title);
     const ch = arr((await st(s, 'type=itv&action=get_all_channels')).data), b = tok[s.id].u.replace(/\/[^/]*$/, '');
@@ -138,7 +141,7 @@ const stalker = {
       const cats = arr(await st(s, 'type=' + type + '&action=get_categories')).filter(c => c.id !== '*').slice(0, 12);
       for (const c of cats) (await spage(s, type, c.id, '', 2)).forEach(e => o[key].push({ k, id: s.id + ':' + k[0] + e.id, sid: s.id, xid: e.id, cmd: e.cmd, n: e.name || '?', p: pic(e.screenshot_uri), g: c.title, plot: e.description, cast: e.actors, dir: e.director, genre: e.genres_str, y: String(e.year || '').slice(0, 4), r: +e.rating_imdb || 0 }));
     } catch (e) { /* portail sans VOD */ }
-    return o;
+    try { NV.set(kk, JSON.stringify(o)); } catch (e) { } return o;
   },
   async link(s, type, cmd, ex) { const j = await st(s, 'type=' + type + '&action=create_link&cmd=' + enc(cmd) + (ex || '')); const u = String((j && j.cmd) || '').replace(/^\w+\s+(?=https?:)/, ''); if (!/^https?:/.test(u)) throw new Error('Le portail n’a pas donné de flux'); return { url: u }; },
   async resolve(s, it) { return this.link(s, it.k === 'live' ? 'itv' : 'vod', it.cmd, it.k === 'episode' ? '&series=' + it.ep : ''); },

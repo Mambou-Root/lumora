@@ -4,6 +4,10 @@ export const INFO = JSON.parse(NV.info());
 export const TV = INFO.tv;
 export const VERSION = '1.1.0';
 document.documentElement.className = TV ? 'tv' : 'phone';
+/* TV : la taille du texte suit l'ecran (96 x 54 unites), en largeur ET en hauteur. Certaines TV « smart » gardent une barre
+   systeme ou n'ont pas un format 16/9 exact : sans la hauteur, le bas des ecrans sortait de l'image. Le clavier a l'ecran
+   reduit la hauteur pendant la saisie : on garde alors la taille d'avant. */
+if (TV) { let H0 = 0; const fit = () => { const a = document.activeElement, typing = a && a.tagName === 'INPUT'; let hh = window.innerHeight; if (typing && H0) hh = Math.max(hh, H0); else H0 = hh; document.documentElement.style.fontSize = Math.min(window.innerWidth / 96, hh / 54) + 'px'; document.documentElement.classList.toggle('kb', typing && window.innerHeight < H0 * 0.85); }; fit(); window.addEventListener('resize', fit); document.addEventListener('focusin', () => setTimeout(fit, 300)); document.addEventListener('focusout', () => setTimeout(fit, 300)); }
 
 export function h(tag, p, ...kids) {
   const m = tag.split('.'), e = document.createElement(m[0] || 'div');
@@ -29,6 +33,7 @@ const P = {
   eye: 'M12 5C6 5 2.500 9.500 1.500 12c1 2.500 4.500 7 10.500 7s9.500-4.500 10.500-7C21.500 9.500 18 5 12 5zm0 2.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9zm0 2.200a2.300 2.300 0 1 0 0 4.600 2.300 2.300 0 0 0 0-4.600z', pin: 'M8 2h8v2l-1.300 1v5.500L18 14v2h-5v6h-2v-6H6v-2l3.300-3.500V5L8 4z', clock: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1.100 5v4.600l3.700 2.200-1.100 1.900-4.800-2.900V7z', tune: 'M3 6h9.200a3 3 0 0 1 5.600 0H21v2h-3.200a3 3 0 0 1-5.600 0H3zm0 10h3.200a3 3 0 0 1 5.600 0H21v2h-9.200a3 3 0 0 1-5.600 0H3z', up: 'm12 6 8 8-1.800 1.800L12 9.600l-6.200 6.200L4 14z', down: 'm12 18-8-8 1.800-1.800 6.200 6.200 6.200-6.200L20 10z', sort: 'M4 5h12v2H4zm0 6h9v2H4zm0 6h6v2H4zM18 9h2v7h2.500L19 20l-3.500-4H18z',
   home: 'M12 3 2 12h3v8h5v-6h4v6h5v-8h3z', search: 'M10 3a7 7 0 1 0 4.3 12.5l5.1 5.1 1.6-1.6-5.1-5.1A7 7 0 0 0 10 3zm0 2.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6z',
   edit: 'M4 17.2V20h2.8l8.3-8.3-2.8-2.8zM19.7 7a1 1 0 0 0 0-1.4l-1.3-1.3a1 1 0 0 0-1.4 0l-1.1 1.1 2.8 2.8z',
+  sync: 'M12 4V1L8 5l4 4V6c3.3 0 6 2.7 6 6 0 1-.3 2-.7 2.8l1.5 1.5C19.5 15 20 13.6 20 12c0-4.4-3.6-8-8-8zm0 14c-3.3 0-6-2.7-6-6 0-1 .3-2 .7-2.8L5.2 7.7C4.5 9 4 10.4 4 12c0 4.4 3.6 8 8 8v3l4-4-4-4v3z',
   mail: 'M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2.6V17h16V7.6l-8 5.2zM5.4 7l6.6 4.3L18.6 7z', user: 'M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 10.5c4.4 0 8 2.2 8 5V21H4v-2.5c0-2.8 3.6-5 8-5z',
   tv: 'M3 5h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm5 15h8v1.6H8z', list: 'M6 3h12v18l-6-4.5L6 21z', sites: 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z',
   dl: 'M10.8 3h2.4v9h4L12 17.5 6.800 12h4zM4 19h16v2H4z', gear: 'M10 2h4l.6 2.700 1.700.7 2.400-1.500 2.800 2.800-1.500 2.400.7 1.700 2.700.6v4l-2.700.6-.7 1.700 1.500 2.400-2.800 2.800-2.400-1.500-1.700.7L14 24h-4l-.6-2.700-1.700-.7-2.400 1.500-2.800-2.800 1.500-2.400-.7-1.700L.6 14.600v-4l2.700-.6.7-1.700-1.500-2.400 2.800-2.800 2.400 1.500 1.700-.7zM12 8.500a3.800 3.800 0 1 0 0 7.600 3.800 3.800 0 0 0 0-7.600z',
@@ -101,7 +106,7 @@ export function why(r) {
 
 // ---- etat : chaque element porte sa date (t) pour la synchronisation TV / telephone
 export const S = { profiles: {}, sources: {}, sites: {}, prog: {}, list: {}, fav: {}, cats: {}, mycats: {}, set: {}, paired: {}, tvs: {}, dls: {}, pid: null };
-const DEF = { pvw: 'auto', pvs: true, ads: true, link: 'auto', bw: 0, sort: 'std', log: false, allow: [], extra: [], quality: 'auto', buffer: 'normal', engine: 'auto', tmdb: '', big: false, top10: true, subSize: 1, lang: 'fr', sub: '', serve: TV, beau: true, dns: false, preview: true };
+const DEF = { marge: 0, pvw: 'auto', pvs: true, ads: true, link: 'auto', bw: 0, sort: 'std', log: false, allow: [], extra: [], quality: 'auto', buffer: 'normal', engine: 'auto', tmdb: '', big: false, top10: true, subSize: 1, lang: 'fr', sub: '', serve: TV, beau: true, dns: false, preview: true };
 try { const o = JSON.parse(NV.get('state') || '{}'); for (const k in o) S[k] = o[k]; } catch (e) { }
 S.set = Object.assign({}, DEF, S.set);
 let sv;
@@ -144,3 +149,6 @@ export function syncIn(o) { ['profiles', 'sources', 'sites'].forEach(k => merge(
 export const ADULT = /\b(xxx|adult[es]?|18\s?\+|\+\s?18|porn|erotic|erotique)\b/i;
 export const pinOk = (p, code) => p.pin === NV.sha(p.id + ':' + code);
 export const pushFilter = () => NV.filterSet(S.set.ads, S.set.log, JSON.stringify(S.set.allow), JSON.stringify(S.set.extra));
+
+/** TV qui rognent les bords de l'image (overscan) : l'ecran entier est reduit et centre, avec une marge de securite. */
+export function applyMarge() { if (!TV) return; const m = +(S.set && S.set.marge) || 0, b = document.body; if (!b) return; const v = m ? 'scale(' + (1 - 2 * m / 100) + ')' : ''; b.style.webkitTransform = v; b.style.transform = v; b.style.webkitTransformOrigin = b.style.transformOrigin = '50% 50%'; }

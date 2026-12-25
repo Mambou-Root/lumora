@@ -2,6 +2,14 @@
 
 ## 1.1.0 — décembre 2026
 
+**Correctifs du 25 décembre (grands écrans TV)**
+- Accueil vide : le bloc central ne sort plus de l'écran
+- La taille de l'interface suit la largeur et la hauteur de l'écran (TV avec barre système, formats non 16/9)
+- Clavier à l'écran : plus de saisie en plein écran ; le champ en cours et les boutons restent visibles au-dessus du clavier
+- Barres système cachées sur TV ; nouveau réglage « Marges de l'écran » pour les TV qui rognent les bords
+- Couleur de profil choisie marquée d'une coche (plus de confusion avec la sélection de la télécommande)
+- Sources : plus de resynchronisation automatique ; la copie enregistrée sert au démarrage, et un cercle sur la tuile de la source (accueil et écran Sources) lance la synchronisation ; date de dernière synchronisation affichée
+
 **Correctifs du 22 décembre**
 - TV : défilement de la liste des chaînes bloqué sur les box avec une ancienne WebView (avant Chrome 87)
 - Android 6 : lecture HLS par le lecteur web réparée (fonctions des tableaux binaires ajoutées)

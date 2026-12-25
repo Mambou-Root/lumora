@@ -1,5 +1,5 @@
 // Catalogue commun : rassemble les sources, le guide TV et la recherche.
-import { S, alive, net, norm, now, pr, ADULT, save, enc, json, why } from './core.js';
+import { S, alive, net, norm, now, pr, ADULT, save, enc, json, why, NV, toast } from './core.js';
 import { adapter } from './sources.js';
 import { cfg, keyOf, unlocked, order, clean, prefix } from './cats.js';
 
@@ -20,11 +20,15 @@ export async function loadSource(s, fresh) {
   try {
     const d = await adapter(s).load(s, fresh);
     if (S.sources[s.id] && S.sources[s.id].del) return;
-    C.by[s.id] = d; const n = d.live.length + d.movies.length + d.series.length;
+    C.by[s.id] = d; const n = d.live.length + d.movies.length + d.series.length; if (fresh || !NV.get('sync_' + s.id)) NV.set('sync_' + s.id, String(Date.now()));
     C.state[s.id] = n || d.helper ? { s: 'ok', helper: d.helper, live: d.live.length, movies: d.movies.length, series: d.series.length, exp: d.meta && d.meta.exp } : { s: 'err', m: 'Aucune chaîne ni vidéo trouvée' };
   } catch (e) { C.state[s.id] = { s: e.state || 'err', m: e.message }; }
   rebuild(); if (C.by[s.id]) loadEpg(s, fresh);
 }
+/** Date de la derniere synchronisation d'une source (0 = jamais). */
+export const syncedAt = id => +NV.get('sync_' + id) || 0;
+/** Synchronisation demandee par l'utilisateur (cercle sur la tuile de la source). */
+export async function resync(s) { if ((C.state[s.id] || {}).s === 'wait') return; await loadSource(s, true); const x = C.state[s.id] || {}; toast(x.s === 'ok' ? s.name + ' : à jour' : s.name + ' : ' + (x.m || 'échec de la synchronisation')); }
 export async function loadAll(fresh) {
   C.loading = true; const L = alive(S.sources);
   for (const id in C.by) if (!L.some(s => s.id === id)) delete C.by[id];

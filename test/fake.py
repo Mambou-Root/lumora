@@ -21,6 +21,7 @@ def m3u():
         for e in range(1,6): o.append('#EXTINF:-1 group-title="Séries",Le Signal S%02dE%02d Chapitre %d\n%s/media/a.mp4?s=%d&e=%d'%(s,e,e,B,s,e))
     o.append('#EXTINF:-1 group-title="Pannes",Chaîne en panne\n%s/404.m3u8'%B); return '\n'.join(o)
 T0=time.time()
+CNT={}
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version='HTTP/1.1'
     def do_POST(s):
@@ -40,6 +41,10 @@ class H(http.server.BaseHTTPRequestHandler):
         else: s.out(d,t,200,{'Accept-Ranges':'bytes'})
     def do_GET(s):
         u=U.urlparse(s.path);q={k:v[0] for k,v in U.parse_qs(u.query).items()};p=u.path
+        # compteur de requetes (tests de synchronisation)
+        if p=='/compteur': return s.out(json.dumps(CNT))
+        if p=='/compteur/raz': CNT.clear(); return s.out('{}')
+        k=p+('?'+q['action'] if 'action' in q else ''); CNT[k]=CNT.get(k,0)+1
         try:
             if p.startswith('/interdit/'): return s.out('non','text/plain',403)
             if p.startswith('/mh/'):
@@ -96,6 +101,17 @@ class H(http.server.BaseHTTPRequestHandler):
             if p.startswith('/live/') and p.count('/')==2: return s.out('',c=302,h={'Location':'/media/a.ts'})
             if p.startswith('/media/'): f=os.path.normpath(M+U.unquote(p[6:])); return s.file(f,{'m3u8':'application/vnd.apple.mpegurl','mp4':'video/mp4','ts':'video/mp2t','mpd':'application/dash+xml'}.get(f.split('.')[-1],'application/octet-stream')) if os.path.exists(f) else s.out('non','text/plain',404)
             if p=='/player_api.php':
+                if q.get('password')=='gros':  # compte de taille reelle : 8 000 chaines, 15 000 films, 3 000 series
+                    a=q.get('action',''); n=int(time.time()); import random; R=random.Random(7)
+                    LC=['FR| GENERALISTES','FR| SPORT','FR| CINEMA','FR| INFO','FR| ENFANTS','FR| DOCUMENTAIRES','AF| CONGO','AF| CAMEROUN','AF| COTE D IVOIRE','AF| SENEGAL','EN| UK','EN| USA','AR| MBC','PT| PORTUGAL','ES| ESPAÑA','DE| DEUTSCHLAND','IT| ITALIA','4K| UHD','XXX| ADULTES','FR| VIP']+['PAYS %d'%i for i in range(40)]
+                    if not a: return s.out(json.dumps({'user_info':{'auth':1,'status':'Active','exp_date':str(n+200*86400),'max_connections':'1','allowed_output_formats':['m3u8','ts']},'server_info':{'timestamp_now':n,'time_now':D.datetime.utcfromtimestamp(n+3600).strftime('%Y-%m-%d %H:%M:%S')}}))
+                    if a=='get_live_categories': return s.out(json.dumps([{'category_id':str(i+1),'category_name':c} for i,c in enumerate(LC)]))
+                    if a=='get_live_streams': return s.out(json.dumps([{'num':i+1,'name':'%s %s %d%s'%(LC[i%60].split('| ')[-1].title(),R.choice(['TV','Channel','Plus','HD','Max']),i,R.choice([' HD',' FHD',' SD',''])),'stream_id':10000+i,'stream_icon':'','epg_channel_id':'c%d'%i,'category_id':str(i%60+1),'tv_archive':0} for i in range(8000)]))
+                    if a=='get_vod_categories': return s.out(json.dumps([{'category_id':str(100+i),'category_name':'VOD | Genre %d'%i} for i in range(50)]))
+                    if a=='get_vod_streams': return s.out(json.dumps([{'name':'Film numero %d (%d)'%(i,1980+i%45),'stream_id':50000+i,'stream_icon':'','rating':str(i%10),'added':str(n-i*600),'category_id':str(100+i%50),'container_extension':'mp4'} for i in range(15000)]))
+                    if a=='get_series_categories': return s.out(json.dumps([{'category_id':str(300+i),'category_name':'SERIES | %d'%i} for i in range(30)]))
+                    if a=='get_series': return s.out(json.dumps([{'name':'Serie %d'%i,'series_id':80000+i,'cover':'','category_id':str(300+i%30),'rating':'7','plot':'Resume.','last_modified':str(n-i*900)} for i in range(3000)]))
+                    return s.out('[]')
                 if q.get('password')!='bon': return s.out(json.dumps({'user_info':{'auth':0}}))
                 a=q.get('action'); n=int(time.time())
                 if not a: return s.out(json.dumps({'user_info':{'auth':1,'status':'Active','exp_date':str(n+90*86400),'max_connections':'1','allowed_output_formats':['m3u8','ts']},'server_info':{'timestamp_now':n,'time_now':D.datetime.utcfromtimestamp(n+3600).strftime('%Y-%m-%d %H:%M:%S')}}))
