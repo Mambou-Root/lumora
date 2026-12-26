@@ -63,7 +63,7 @@ Sans le code, tu peux aussi taper l'adresse directe :
 https://github.com/Mambou-Root/lumora/raw/main/apk/Lumora.apk
 ```
 
-**Sur téléphone ou tablette** : télécharge [Lumora.apk](apk/Lumora.apk) (version 1.1.2), ouvre-le et autorise « Installer des applications inconnues » si Android le demande.
+**Sur téléphone ou tablette** : télécharge [Lumora.apk](apk/Lumora.apk) (version 1.1.3), ouvre-le et autorise « Installer des applications inconnues » si Android le demande.
 
 Ensuite : crée un profil, puis ajoute ta source (lien M3U, Xtream ou Stalker).
 
@@ -100,7 +100,7 @@ test/serveurs.sh            # démarre les faux serveurs (ports 9000 et 9001)
 python3 test/t2.py          # exemple : zapping et reprise
 ```
 
-`t7.py` et `t12.py vieux` simulent la WebView d'Android 6 ; `t10.py` et `t13.py` simulent une connexion 3G ; `t15.py` lit films, vidéos de site et chaînes en direct jusqu'au bout ; `t16.py` vérifie la modification et la suppression des sources et des sites ; `t17.py` simule 7 écrans TV (32" à 55" 4K, barre système, 16/10) ; `t18.py` vérifie qu'aucune source ne se resynchronise seule ; `t19.py` charge un compte Xtream de taille réelle (8 000 chaînes, 15 000 films) ; `t20.py` vérifie les mises à jour (proposition, « Plus tard », vérification à la main, échec, télécommande), `t21.py` vérifie que les boutons de l'affiche d'accueil restent entiers avec des titres et résumés longs, et `test/java/MajTest.java` le téléchargement (reprise, empreinte).
+`t7.py` et `t12.py vieux` simulent la WebView d'Android 6 ; `t10.py` et `t13.py` simulent une connexion 3G ; `t15.py` lit films, vidéos de site et chaînes en direct jusqu'au bout ; `t16.py` vérifie la modification et la suppression des sources et des sites ; `t17.py` simule 7 écrans TV (32" à 55" 4K, barre système, 16/10) ; `t18.py` vérifie qu'aucune source ne se resynchronise seule ; `t19.py` charge un compte Xtream de taille réelle (8 000 chaînes, 15 000 films) ; `t20.py` vérifie les mises à jour (proposition, « Plus tard », vérification à la main, échec, télécommande), `t21.py` vérifie que les boutons de l'affiche d'accueil restent entiers avec des titres et résumés longs, `t22.py` vérifie que les sources et le guide restent enregistrés (redémarrage et cache Android vidé = aucune connexion), et `test/java/MajTest.java` le téléchargement (reprise, empreinte).
 
 ## Organisation du code
 

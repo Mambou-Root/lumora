@@ -47,7 +47,7 @@ const m3u = {
   async load(s, fresh) {
     let t;
     if (s.file) { t = NV.get('m3u_' + s.id); if (!t) throw new Error('Fichier à réimporter sur cet appareil'); }
-    else { const r = await net(s.url, { cache: fresh ? 0.001 : KEEP }); if (r.status !== 200) throw new Error(why(r)); t = r.text; }
+    else { const r = await net(s.url, { cache: fresh ? 0.001 : KEEP, keep: s.id }); if (r.status !== 200) throw new Error(why(r)); t = r.text; }
     if (!/#EXT(M3U|INF)/.test(t.slice(0, 5000)) && !/^https?:/m.test(t.slice(0, 5000))) throw new Error('Ce lien ne contient pas de playlist M3U');
     const o = parseM3U(t, s.id); o.epg = s.epg || o.epg; return o;
   },
@@ -65,17 +65,17 @@ const m3u = {
 };
 
 const xb = s => s.url.replace(/\/+$/, '');
-const xapi = (s, a, c, f) => json(xb(s) + '/player_api.php?username=' + enc(s.user) + '&password=' + enc(s.pass) + (a ? '&action=' + a : ''), { cache: f ? 0.001 : c });
+const xapi = (s, a, c, f, k) => json(xb(s) + '/player_api.php?username=' + enc(s.user) + '&password=' + enc(s.pass) + (a ? '&action=' + a : ''), { cache: f ? 0.001 : c, keep: k ? s.id : 0 });
 const arr = x => Array.isArray(x) ? x : x && typeof x === 'object' ? Object.keys(x).map(k => x[k]) : [];
 const xtream = {
   async load(s, f) {
-    const u = await xapi(s, '', KEEP, f);
+    const u = await xapi(s, '', KEEP, f, 1);
     if (!u.user_info || +u.user_info.auth === 0) throw new Error('Identifiants refusés par le serveur');
     const ui = u.user_info, si = u.server_info || {};
     if (ui.status && !/active|trial/i.test(ui.status)) { const e = new Error('Compte ' + ({ Expired: 'expiré', Banned: 'bloqué', Disabled: 'désactivé' }[ui.status] || ui.status)); e.state = 'expired'; throw e; }
     const fm = ui.allowed_output_formats || ['m3u8', 'ts'], off = si.time_now && si.timestamp_now ? Math.round((Date.parse(si.time_now.replace(' ', 'T') + 'Z') / 1000 - si.timestamp_now) / 900) * 900 : 0;
     const x = { fmt: fm.indexOf('m3u8') >= 0 ? 'm3u8' : 'ts', off, exp: +ui.exp_date || 0, max: +ui.max_connections || 1 };
-    const part = (a) => xapi(s, a, KEEP, f).catch(() => []);
+    const part = (a) => xapi(s, a, KEEP, f, 1).catch(() => []);
     const [lc, l, vc, v, sc, se] = await Promise.all(['get_live_categories', 'get_live_streams', 'get_vod_categories', 'get_vod_streams', 'get_series_categories', 'get_series'].map(part));
     const cat = c => { const m = {}; arr(c).forEach(e => m[e.category_id] = e.category_name); return m; }, LC = cat(lc), VC = cat(vc), SC = cat(sc);
     return {
@@ -91,12 +91,12 @@ const xtream = {
     return { url: b + (it.k === 'movie' ? '/movie/' : '/series/') + p + '.' + (it.x || 'mp4') };
   },
   async info(s, it) {
-    const d = await xapi(s, 'get_vod_info&vod_id=' + it.xid, 48), i = (d && d.info) || {};
+    const d = await xapi(s, 'get_vod_info&vod_id=' + it.xid, 48, 0, 1), i = (d && d.info) || {};
     return { plot: i.plot || i.description, cast: i.cast || i.actors, dir: i.director, genre: i.genre, y: (i.releasedate || i.release_date || '').slice(0, 4), len: +i.duration_secs || 0, r: +i.rating || 0, bg: arr(i.backdrop_path)[0], tr: i.youtube_trailer, age: i.mpaa_rating || i.age,
       v: i.video && i.video.height ? (i.video.height >= 2000 ? '4K' : i.video.height >= 1000 ? 'HD 1080p' : i.video.height + 'p') : '', a: i.audio && i.audio.channels ? (i.audio.channels >= 6 ? 'Audio 5.1' : 'Stéréo') : '' };
   },
   async seasons(s, it) {
-    const d = await xapi(s, 'get_series_info&series_id=' + it.xid, 6), o = {}, e = d.episodes || {};
+    const d = await xapi(s, 'get_series_info&series_id=' + it.xid, 6, 0, 1), o = {}, e = d.episodes || {};
     it._info = d.info; 
     Object.keys(e).forEach(k => { arr(e[k]).forEach(x => { const se = +x.season || +k || 1; (o[se] = o[se] || []).push({ k: 'episode', id: s.id + ':e' + x.id, sid: s.id, xid: x.id, x: x.container_extension || 'mp4', se, ep: +x.episode_num || 0, n: String(x.title || 'Épisode ' + x.episode_num).replace(/^.*?S\d+\s?E\d+\s*[-:.]*\s*/i, '') || 'Épisode ' + x.episode_num, show: it.n, shid: it.id, p: (x.info && x.info.movie_image) || it.p, len: +(x.info && x.info.duration_secs) || 0, plot: x.info && x.info.plot }); }); });
     return o;

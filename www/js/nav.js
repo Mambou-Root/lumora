@@ -1,6 +1,7 @@
 // Pile d'ecrans, focus D-pad, appui long, menus et saisie.
 import { h, $, NV, TV, toast, pr, pinOk } from './core.js';
 const stack = []; let cur = null, downT = 0, held = false, downB = 0, longB = false;
+if (window.LumoraDev) window.__nav = { stack };
 export const app = () => $('#app');
 export const top = () => stack[stack.length - 1];
 export const focused = () => cur;

@@ -1,5 +1,12 @@
 # Historique des versions
 
+## 1.1.3 — 26 décembre 2026
+- **Sources enregistrées pour de bon** : les listes IPTV (M3U, Xtream), le guide TV et les fiches des films sont gardés dans la mémoire permanente de l'app, et non plus dans le cache d'Android, que le système et les « nettoyeurs » de certaines TV vident (veille, manque de place). Au démarrage, Lumora ouvre la copie enregistrée sans aucune connexion. La mise à jour ne se fait que par le cercle de la source (ou « Actualiser »).
+- Au démarrage, l'écran affiche « Ouverture de tes sources… — copie enregistrée sur cet appareil » au lieu de « Chargement », et le cercle ne tourne plus : il ne tourne que pendant une vraie synchronisation.
+- Le guide TV n'est plus retéléchargé tout seul : il se met à jour avec le cercle de la source ; toutes les 6 h il est seulement relu depuis la copie.
+- Les copies laissées par la 1.1.x dans le cache sont reprises sans retéléchargement. Supprimer une source efface sa copie.
+- Téléphone : le cercle de synchronisation de l'écran Sources n'est plus étiré.
+
 ## 1.1.2 — 26 décembre 2026
 - TV : sur l'affiche de l'accueil, les boutons « Lecture », « Ma liste » et « Infos » étaient coupés en bas quand le titre et le résumé du contenu étaient longs. Le résumé tient maintenant sur deux lignes, les titres longs sont un peu plus petits, et les boutons restent toujours entiers (testé du 32" au 55", et sur Android 6).
 - Le préfixe de pays des listes IPTV (« FR| », « [FR] ») n'est plus affiché dans le titre de l'affiche.

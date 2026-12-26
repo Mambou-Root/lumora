@@ -54,7 +54,7 @@ public class MainActivity extends Activity implements TvServer.Host {
         if (tv) { getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN); setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE); }
         else setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         if (Build.VERSION.SDK_INT < 26) try { InputStream c = getAssets().open("racines.pem"); Net.ssl = Tls.with(c); c.close(); } catch (Exception e) { }
-        net = new Net(new File(getCacheDir(), "net"));
+        net = new Net(new File(getCacheDir(), "net"), new File(getFilesDir(), "sources"));
         filter = new AdFilter();
         new Thread() { @Override public void run() { AdFilter old = filter; AdFilter f = loadFilter(MainActivity.this); f.on = old.on; f.rules(rulesA, rulesB); filter = f; updateLists(false); } }.start();
         root = new FrameLayout(this); root.setBackgroundColor(0xFF0B0D14); setContentView(root);
@@ -121,9 +121,9 @@ public class MainActivity extends Activity implements TvServer.Host {
     /** Premiere ligne = etat en JSON, puis le corps. */
     WebResourceResponse local(final Uri u) {
         Lazy z = new Lazy(new Callable<InputStream>() { @Override public InputStream call() throws Exception {
-            String url = u.getQueryParameter("u"); double c = num(u.getQueryParameter("c"), 0); Map<String, String> h = map(u.getQueryParameter("h"));
+            String url = u.getQueryParameter("u"); double c = num(u.getQueryParameter("c"), 0); Map<String, String> h = map(u.getQueryParameter("h")); String k = u.getQueryParameter("k");
             if (u.getPath().equals("/epg")) {
-                Net.Res r = net.fetch(url, h, null, c);
+                Net.Res r = net.fetch(url, h, null, c, k);
                 if (r.status != 200) return head(r, new ByteArrayInputStream(new byte[0]));
                 File t = File.createTempFile("epg", ".json", getCacheDir());
                 try { Writer w = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(t), "UTF-8"), 65536);
@@ -136,7 +136,7 @@ public class MainActivity extends Activity implements TvServer.Host {
                 new Thread(new Closer(r.in)).start();
                 return head(r, new ByteArrayInputStream(Net.b64(b).getBytes("UTF-8")));
             }
-            Net.Res r = net.fetch(url, h, u.getQueryParameter("b"), c);
+            Net.Res r = net.fetch(url, h, u.getQueryParameter("b"), c, k);
             return head(r, r.in);
         } });
         Map<String, String> hd = new HashMap<String, String>(); hd.put("Access-Control-Allow-Origin", "*"); hd.put("Cache-Control", "no-store");
@@ -484,6 +484,7 @@ public class MainActivity extends Activity implements TvServer.Host {
         @JavascriptInterface public void del(String k) { new File(store, Net.hash(k)).delete(); }
         @JavascriptInterface public String sha(String s) { return Net.hash(s); }
         @JavascriptInterface public void clearCache() { net.clear(); }
+        @JavascriptInterface public void forget(String sid) { net.forget(sid); }
         @JavascriptInterface public void typing(boolean b) { typing = b; }
         @JavascriptInterface public void ime(final boolean on) { run(new Runnable() { @Override public void run() {
             InputMethodManager m = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);

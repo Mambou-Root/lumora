@@ -2,7 +2,7 @@
 export const NV = window.LumoraNative || window.LumoraDev;
 export const INFO = JSON.parse(NV.info());
 export const TV = INFO.tv;
-export const VERSION = '1.1.2';
+export const VERSION = '1.1.3';
 document.documentElement.className = TV ? 'tv' : 'phone';
 /* TV : la taille du texte suit l'ecran (96 x 54 unites), en largeur ET en hauteur. Certaines TV « smart » gardent une barre
    systeme ou n'ont pas un format 16/9 exact : sans la hauteur, le bas des ecrans sortait de l'image. Le clavier a l'ecran
@@ -83,11 +83,12 @@ window.L_cb = (id, v) => { const f = cbs[id]; delete cbs[id]; if (f) f(v); };
 export function call(name, ...a) { return new Promise(r => { const id = uid(); cbs[id] = r; NV[name](id, ...a); }); }
 
 export const xhr = (m, u, b, ms) => new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open(m, u); if (ms) x.timeout = ms; x.onload = () => ok(x.responseText); x.onerror = x.ontimeout = () => no(new Error('network')); x.send(b || null); });
-/** Requete via le coeur natif. o : {headers, cache (heures), path, extra} */
+/** Requete via le coeur natif. o : {headers, cache (heures), path, extra, keep (id de source : copie permanente)} */
 export async function net(url, o) {
   o = o || {};
   let q = (NV.base || 'https://lumora.local') + '/' + (o.path || 'net') + '?u=' + enc(url) + '&c=' + (o.cache || 0);
   if (o.headers) q += '&h=' + enc(JSON.stringify(o.headers));
+  if (o.keep) q += '&k=' + enc(o.keep);
   if (o.extra) q += '&' + o.extra;
   const t = await xhr('GET', q), i = t.indexOf('\n'), r = JSON.parse(i < 0 ? t : t.slice(0, i));
   r.text = i < 0 ? '' : t.slice(i + 1); return r;

@@ -1,6 +1,6 @@
 // Catalogue commun : rassemble les sources, le guide TV et la recherche.
 import { S, alive, net, norm, now, pr, ADULT, save, enc, json, why, NV, toast } from './core.js';
-import { adapter } from './sources.js';
+import { adapter, KEEP } from './sources.js';
 import { cfg, keyOf, unlocked, order, clean, prefix } from './cats.js';
 
 export const C = { by: {}, state: {}, live: [], movies: [], series: [], loading: false, ver: 0, _g: {}, _ix: null };
@@ -16,7 +16,8 @@ export function rebuild() {
   Object.assign(C, o); C._g = {}; C._ix = null; fire();
 }
 export async function loadSource(s, fresh) {
-  C.state[s.id] = { s: 'wait' }; fire();
+  // Copie deja enregistree : simple ouverture, sans connexion. « wait » = vraie synchronisation (premiere fois ou cercle).
+  C.state[s.id] = { s: fresh || !syncedAt(s.id) ? 'wait' : 'open' }; fire();
   try {
     const d = await adapter(s).load(s, fresh);
     if (S.sources[s.id] && S.sources[s.id].del) return;
@@ -28,7 +29,7 @@ export async function loadSource(s, fresh) {
 /** Date de la derniere synchronisation d'une source (0 = jamais). */
 export const syncedAt = id => +NV.get('sync_' + id) || 0;
 /** Synchronisation demandee par l'utilisateur (cercle sur la tuile de la source). */
-export async function resync(s) { if ((C.state[s.id] || {}).s === 'wait') return; await loadSource(s, true); const x = C.state[s.id] || {}; toast(x.s === 'ok' ? s.name + ' : à jour' : s.name + ' : ' + (x.m || 'échec de la synchronisation')); }
+export async function resync(s) { if (/wait|open/.test((C.state[s.id] || {}).s)) return; await loadSource(s, true); const x = C.state[s.id] || {}; toast(x.s === 'ok' ? s.name + ' : à jour' : s.name + ' : ' + (x.m || 'échec de la synchronisation')); }
 export async function loadAll(fresh) {
   C.loading = true; const L = alive(S.sources);
   for (const id in C.by) if (!L.some(s => s.id === id)) delete C.by[id];
@@ -38,7 +39,7 @@ export async function loadEpg(s, fresh) {
   const u = C.by[s.id].epg; if (!u) return; G.state[s.id] = 'wait';
   const t = Math.floor(now());
   try {
-    const r = await net(u, { path: 'epg', cache: fresh ? 0.001 : 10, extra: 'f=' + (t - 6 * 3600) + '&t=' + (t + 36 * 3600) });
+    const r = await net(u, { path: 'epg', cache: fresh ? 0.001 : KEEP, keep: s.id, extra: 'f=' + (t - 6 * 3600) + '&t=' + (t + 36 * 3600) });
     if (r.status !== 200) throw new Error(why(r));
     const d = JSON.parse(r.text); G.p[s.id] = d.p; const m = G.names[s.id] = {};
     for (const id in d.c) d.c[id].forEach(n => m[norm(n)] = id);
@@ -57,7 +58,7 @@ export function programs(it) { if (it._pg) return it._pg; const id = epgId(it); 
 export function onAir(it, t) { t = t || now(); const p = programs(it); for (let i = 0; i < p.length; i++) if (p[i][0] <= t && p[i][1] > t) return { cur: p[i], next: p[i + 1] }; return { cur: null, next: p.filter(x => x[0] > t)[0] }; }
 export async function past(it) {
   const id = epgId(it), s = S.sources[it.sid]; if (!id) return [];
-  const t = Math.floor(now()), r = await net(C.by[it.sid].epg, { path: 'epg', cache: 10, extra: 'f=' + (t - (it.cu || 7) * 86400) + '&t=' + t + '&ch=' + enc(id) });
+  const t = Math.floor(now()), r = await net(C.by[it.sid].epg, { path: 'epg', cache: KEEP, keep: it.sid, extra: 'f=' + (t - (it.cu || 7) * 86400) + '&t=' + t + '&ch=' + enc(id) });
   if (r.status !== 200) return []; return (JSON.parse(r.text).p[id] || []).filter(p => p[1] <= t).reverse();
 }
 /** Categories visibles, dans l'ordre de l'utilisateur : [nom, elements, {key, c, sid}]. all : toutes, meme masquees ou verrouillees. */

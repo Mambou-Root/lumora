@@ -12,8 +12,30 @@ public class Net {
     /** Racines supplementaires, seulement sur Android 6 et 7. */
     public static volatile javax.net.ssl.SSLSocketFactory ssl;
     final File dir;
+    /** Copies des sources (listes IPTV, guide TV) : dossier permanent de l'app, que le systeme et les « nettoyeurs » des TV ne vident pas. */
+    final File keep;
 
-    public Net(File cacheDir) { dir = cacheDir; dir.mkdirs(); }
+    public Net(File cacheDir) { this(cacheDir, null); }
+    public Net(File cacheDir, File keepDir) { dir = cacheDir; dir.mkdirs(); keep = keepDir; if (keep != null) keep.mkdirs(); }
+
+    /** Dossier de copie permanente d'une source (null si aucun). */
+    public File keepDir(String sid) {
+        if (keep == null || sid == null || sid.length() == 0) return null;
+        return new File(keep, sid.replaceAll("[^A-Za-z0-9_.-]", "_"));
+    }
+    /** Efface les copies d'une source supprimee. */
+    public void forget(String sid) { File d = keepDir(sid); if (d == null) return; File[] l = d.listFiles(); if (l != null) for (File f : l) f.delete(); d.delete(); }
+
+    public Res fetch(String url, Map<String, String> headers, String body, double cacheHours, String sid) {
+        File d = keepDir(sid);
+        if (d == null || cacheHours <= 0) return fetch(url, headers, body, cacheHours);
+        d.mkdirs();
+        String name = hash(url + "|" + (headers == null ? "" : headers.toString()));
+        File f = new File(d, name), old = new File(dir, name);
+        // Copie laissee par une version precedente dans le cache : on la garde au lieu de tout retelecharger.
+        if (!f.exists() && old.exists() && !old.renameTo(f)) { try { copy(new FileInputStream(old), new FileOutputStream(f)); } catch (IOException e) { f.delete(); } }
+        return fetch(url, headers, body, cacheHours, f);
+    }
 
     public static class Res {
         public int status; public String type = ""; public String url = ""; public InputStream in; public String error;
@@ -97,7 +119,10 @@ public class Net {
     /** Fichier en cache si assez recent, sinon telechargement. En cas de panne reseau, l'ancienne copie sert de secours. */
     public Res fetch(String url, Map<String, String> headers, String body, double cacheHours) {
         if (cacheHours <= 0) return open(url, headers, body, 30000);
-        File f = new File(dir, hash(url + "|" + (headers == null ? "" : headers.toString())));
+        return fetch(url, headers, body, cacheHours, new File(dir, hash(url + "|" + (headers == null ? "" : headers.toString()))));
+    }
+
+    private Res fetch(String url, Map<String, String> headers, String body, double cacheHours, File f) {
         synchronized (f.getPath().intern()) {
             if (f.exists() && System.currentTimeMillis() - f.lastModified() < cacheHours * 3600000) return fromFile(f, url);
             // Connexion instable : jusqu'a cinq essais, en reprenant la ou le telechargement s'est arrete.

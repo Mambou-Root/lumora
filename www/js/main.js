@@ -38,6 +38,6 @@ setTimeout(firstRun, 900);
 setTimeout(() => { if (!document.querySelector('.modal')) checkUpdate(false); }, 8000);
 if (alive(S.sources).length) loadAll();
 if (!TV) { const k = Object.keys(S.tvs); if (k.length) setTimeout(() => syncTv(S.tvs[k[k.length - 1]], true), 4000); }
-// Plus de resynchronisation automatique des sources : seul le guide TV (programmes du jour) se met a jour en arriere-plan.
+// Aucune connexion automatique pour les sources ni le guide : toutes les 6 h, le guide est seulement relu depuis la copie enregistree (programmes du moment).
 setInterval(() => { if (!active) alive(S.sources).forEach(s => { if (C.by[s.id]) loadEpg(s); }); }, 6 * 3600 * 1000);
 window.Lumora = { S, C, play, top, detail };
