@@ -1,15 +1,12 @@
 {
-  "versionCode": 3,
-  "versionName": "1.1.1",
-  "apk": "https://github.com/Mambou-Root/lumora/raw/main/apk/Lumora-1.1.1.apk",
-  "sha256": "31c606d04f5cc7f01456d8f11396a36cc7b4fb7bc1f57855dc47d844fef1a0e7",
+  "versionCode": 4,
+  "versionName": "1.1.2",
+  "apk": "https://github.com/Mambou-Root/lumora/raw/main/apk/Lumora-1.1.2.apk",
+  "sha256": "d59add913269587fdd4fbedd08a2ba25fdac551b850caafcbfd13918e07b6f80",
   "size": 1627869,
   "min": 23,
   "notes": [
-    "Mises à jour automatiques : Lumora te prévient quand une nouvelle version sort",
-    "Grands écrans TV : accueil, clavier à l'écran et marges corrigés",
-    "Sources : synchronisation seulement à ta demande (cercle sur la tuile)",
-    "Direct : reprise automatique si l'image se fige",
-    "Modifier ou supprimer une source ou un site"
+    "Boutons de l'affiche d'accueil TV toujours entiers (titres et résumés longs)",
+    "Préfixe de pays (FR|) retiré du titre de l'affiche"
   ]
 }

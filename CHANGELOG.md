@@ -1,5 +1,9 @@
 # Historique des versions
 
+## 1.1.2 — 26 décembre 2026
+- TV : sur l'affiche de l'accueil, les boutons « Lecture », « Ma liste » et « Infos » étaient coupés en bas quand le titre et le résumé du contenu étaient longs. Le résumé tient maintenant sur deux lignes, les titres longs sont un peu plus petits, et les boutons restent toujours entiers (testé du 32" au 55", et sur Android 6).
+- Le préfixe de pays des listes IPTV (« FR| », « [FR] ») n'est plus affiché dans le titre de l'affiche.
+
 ## 1.1.1 — 25 décembre 2026
 - **Mises à jour automatiques** : une fois par jour au plus, Lumora lit `version.json` sur GitHub et propose la nouvelle version (« Mettre à jour » / « Plus tard »). Le fichier est téléchargé avec reprise en cas de coupure, son empreinte SHA-256, son paquet, son numéro de version et sa signature sont vérifiés, puis l'installateur d'Android s'ouvre (Android 6 à 14). Réglages › À propos : « Rechercher une mise à jour » et interrupteur « Mises à jour automatiques ».
 - Rien n'est installé sans l'accord de l'utilisateur ; une mise à jour signée avec une autre clé est refusée.

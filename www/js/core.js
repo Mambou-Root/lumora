@@ -2,7 +2,7 @@
 export const NV = window.LumoraNative || window.LumoraDev;
 export const INFO = JSON.parse(NV.info());
 export const TV = INFO.tv;
-export const VERSION = '1.1.1';
+export const VERSION = '1.1.2';
 document.documentElement.className = TV ? 'tv' : 'phone';
 /* TV : la taille du texte suit l'ecran (96 x 54 unites), en largeur ET en hauteur. Certaines TV « smart » gardent une barre
    systeme ou n'ont pas un format 16/9 exact : sans la hauteur, le bas des ecrans sortait de l'image. Le clavier a l'ecran

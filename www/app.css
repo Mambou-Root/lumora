@@ -132,3 +132,9 @@ h1{font-size:2.8rem;line-height:1.15;letter-spacing:-.02em}h2{font-size:2rem;lin
 /* mise a jour */
 ul.maj{margin:.6rem 0 1.4rem;padding-left:2.2rem;line-height:1.5}ul.maj li{margin:.3rem 0}
 .majbar{height:.8rem;border-radius:.4rem;background:rgba(255,255,255,.12);overflow:hidden;margin:1.4rem 0 .6rem}.majbar i{display:block;height:100%;width:0;background:var(--ac,#e8294c);-webkit-transition:width .25s;transition:width .25s}
+/* 1.1.2 : affiche d'accueil TV — titre, résumé et boutons tiennent toujours dans l'affiche */
+.tv .hero .hin{position:absolute;top:0;left:0;bottom:0;height:100%;box-sizing:border-box;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center}
+.tv .hero .hin>*{-webkit-flex-shrink:0;flex-shrink:0}
+.tv .hero h1.long{font-size:2.7rem;line-height:1.15}
+.tv .hero .plot{-webkit-line-clamp:2;max-height:4.1rem;-webkit-flex-shrink:1;flex-shrink:1;min-height:0}
+.tv .hero .btns{margin-top:1.2rem}
